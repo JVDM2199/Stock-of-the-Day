@@ -147,6 +147,13 @@ section[hidden]{display:none}
 .tl.fl small{display:block;font:.5rem/1.4 "Press Start 2P","Courier New",monospace;color:var(--acc);text-transform:uppercase}
 .flag{padding:10px 12px;border:3px solid var(--bad);background:transparent;color:var(--bad);font:.58rem/1.5 "Press Start 2P","Courier New",monospace;text-transform:uppercase;cursor:pointer}
 .pts{font:700 2rem "IBM Plex Mono",monospace;color:var(--warn)}
+.tg{grid-template-columns:repeat(var(--n,4),1fr)}
+.th{font:.5rem/1.4 "Press Start 2P","Courier New",monospace;color:var(--acc);text-transform:uppercase;text-align:center;padding:2px 0 0}
+.tl{min-height:64px}
+.tl.fl{min-height:64px;background:transparent;border-style:dashed;opacity:.45}
+.clues{display:grid;gap:8px;margin:4px 0 12px}
+.clue{border:2px solid var(--acc);padding:8px 10px;font:500 .92rem/1.4 "Inter",system-ui,sans-serif;background:var(--card)}
+.clue small{display:block;font:.5rem/1.4 "Press Start 2P","Courier New",monospace;color:var(--acc);text-transform:uppercase;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -236,18 +243,18 @@ const TIME={id:'2026-12-16',q:[
 /*TIME_END*/
 /*TILES_START*/
 const TILES={id:'2026-12-16',stock:'MSFT',names:['Microsoft','Microsoft Corporation','MSFT'],tiles:[
-{k:'Founded',f:'Founded on April 4, 1975, in Albuquerque, New Mexico.',src:'https://www.history.com/this-day-in-history/april-4/microsoft-founded'},
-{k:'Founders',f:'Co-founded by a Harvard dropout and his childhood friend, to write software for an early personal computer, the Altair 8800.',src:'https://www.history.com/this-day-in-history/april-4/microsoft-founded'},
-{k:'Headquarters',f:'Headquartered in Redmond, Washington.',src:'https://fortune.com/company-assets/1861/quartr/annual-report-10-k-83e73ff4ec29a490befb68812eb1b111-2026-07-29-20-09-47.pdf'},
-{k:'Going public',f:'Went public in March 1986 at $21 a share, raising $61 million.',src:'https://www.history.com/this-day-in-history/April-4/microsoft-founded'},
-{k:'CEO',f:'Its CEO since February 4, 2014 is Satya Nadella.',src:'https://news.microsoft.com/source/2014/02/04/microsoft-board-names-satya-nadella-as-ceo/'},
-{k:'Employees',f:'About 223,000 employees on June 30, 2026, its first yearly headcount drop since 2016.',src:'https://aiweekly.co/node/8628'},
-{k:'Revenue',f:'Fiscal 2026 revenue was $331.8 billion, up 18%, the largest one-year increase in its history.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
-{k:'Profit',f:'Fiscal 2026 operating income was $155.2 billion, up 21%.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
-{k:'Cloud business',f:'Its cloud business brought in $214.4 billion in fiscal 2026, up 27%.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
-{k:'Cloud platform',f:'Its flagship cloud platform grew 41% and passed $100 billion in yearly revenue for the first time.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
-{k:'AI assistant',f:'Its AI assistant for office software passed 30 million paid seats in fiscal 2026.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
-{k:'Products',f:'Its best-selling products include a PC operating system, an office software suite and the Xbox game consoles.',src:'https://Www.Wikipedia.org/wiki/History_of_Microsoft'}
+{c:'Origins',k:'Founded',f:'Founded April 4, 1975, in Albuquerque, New Mexico.',src:'https://www.history.com/this-day-in-history/april-4/microsoft-founded'},
+{c:'Origins',k:'Founders',f:'Started by a Harvard dropout and a childhood friend to write software for early PCs.',src:'https://www.history.com/this-day-in-history/april-4/microsoft-founded'},
+{c:'Origins',k:'Going public',f:'IPO in March 1986 at $21 a share, raising $61 million.',src:'https://www.history.com/this-day-in-history/april-4/microsoft-founded'},
+{c:'People',k:'Headquarters',f:'Headquartered in Redmond, Washington.',src:'https://fortune.com/company-assets/1861/quartr/annual-report-10-k-83e73ff4ec29a490befb68812eb1b111-2026-07-29-20-09-47.pdf'},
+{c:'People',k:'CEO',f:'CEO since February 2014: Satya Nadella.',src:'https://news.microsoft.com/source/2014/02/04/microsoft-board-names-satya-nadella-as-ceo/'},
+{c:'People',k:'Employees',f:'About 223,000 employees in June 2026, its first yearly drop since 2016.',src:'https://aiweekly.co/node/8628'},
+{c:'Financials',k:'Revenue',f:'Fiscal 2026 revenue: $331.8 billion, up 18%.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{c:'Financials',k:'Profit',f:'Fiscal 2026 operating income: $155.2 billion, up 21%.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{c:'Financials',k:'Cloud business',f:'Cloud revenue reached $214.4 billion in fiscal 2026, up 27%.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{c:'Products',k:'Cloud platform',f:'Its flagship cloud platform topped $100 billion in yearly revenue for the first time.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{c:'Products',k:'AI assistant',f:'Its AI office assistant passed 30 million paid seats.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{c:'Products',k:'Products',f:'Best sellers include a PC operating system, an office suite and Xbox consoles.',src:'https://Www.Wikipedia.org/wiki/History_of_Microsoft'}
 ]};
 /*TILES_END*/
 /*DAILY_START*/
@@ -556,11 +563,17 @@ function tScore(st){return Math.max(0,100-TILE_COST*st.f.length-TILE_WRONG*st.w)
 function tNorm(s){return String(s).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['inc','corp','corporation','company','co','ltd','plc','holdings','the','group'].includes(w)).join('')}
 function tMask(t){let o=String(t);TILES.names.forEach(n=>{if(n.length>2)o=o.replace(new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'\u2588\u2588\u2588\u2588\u2588')});return o}
 let tMsg='',tSure=false,tSureT=0;
+function tBoard(st){const cats=[];TILES.tiles.forEach((t,i)=>{let c=cats.find(x=>x.n===(t.c||'Facts'));if(!c)cats.push(c={n:t.c||'Facts',i:[]});c.i.push(i)});const rows=Math.max(...cats.map(c=>c.i.length));
+let g=`<div class="tg" style="--n:${cats.length}">`+cats.map(c=>`<div class="th">${esc(c.n)}</div>`).join('');
+for(let r=0;r<rows;r++)cats.forEach(c=>{const i=c.i[r];g+=i===undefined?'<div></div>':st.f.includes(i)?'<div class="tl fl" aria-label="flipped"></div>':`<button class="tl" data-ti="${i}" aria-label="Flip tile"></button>`});
+g+='</div>';
+if(st.f.length)g+=`<div class="clues">${st.f.map(i=>`<div class="clue"><small>${esc(TILES.tiles[i].c||'')}</small>${esc(tMask(TILES.tiles[i].f))}</div>`).join('')}</div>`;
+return g}
 function tileView(){const el=$('#tile'),body=$('#sbody');if(!el||!body)return;
 if(!tOn()){el.innerHTML='';body.hidden=false;updSub();tick();return}
 const st=tSt(),done=!!st.st,left=tScore(st);body.hidden=!done;
 if(!done){el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 flip tiles, guess the company</div><div class="row" style="align-items:center;gap:14px"><div><div class="note">Points left</div><div class="pts">${left}</div></div><div class="note" style="flex:1">Each tile you flip costs ${TILE_COST} points. A wrong guess costs ${TILE_WRONG}. Solve it to unlock today's full stock breakdown.</div></div>
-<div class="tg">${TILES.tiles.map((t,i)=>st.f.includes(i)?`<div class="tl fl"><small>${esc(t.k)}</small>${esc(tMask(t.f))}</div>`:`<button class="tl" data-ti="${i}">${esc(t.k)}</button>`).join('')}</div>
+${tBoard(st)}
 <div class="row" style="gap:8px"><input id="tgin" type="text" placeholder="Type the company name or ticker" autocomplete="off" style="flex:1"><button class="go" id="tgbtn">Guess</button></div>
 <div class="note" id="tgmsg" style="margin-top:6px">${esc(tMsg)}</div>
 <div style="margin-top:10px"><button class="flag" id="tgup">${tSure?'Tap again to give up':'\u{1F6A9} Give up'}</button></div></div>`;
