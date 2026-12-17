@@ -821,7 +821,7 @@ function makeBand(y,hh,speed,step,alpha,kind){let p=rnd(.3,.7),dr=rnd(-.012,.012
  function next(){if(--run<=0){run=Math.round(rnd(10,26));dr=(p>.7?-1:p<.3?1:Math.random()<.5?-1:1)*rnd(.008,.02)}if(p>.9)dr=-Math.abs(dr);if(p<.1)dr=Math.abs(dr);const o=p;p=Math.min(.95,Math.max(.05,p+dr+rnd(-.022,.022)));return{o,c:p,hi:Math.max(o,p)+rnd(.004,.03),lo:Math.min(o,p)-rnd(.004,.03)}}
  return{y,hh,speed,step,alpha,kind,pts,off:0,next}}
 function setup(){dpr=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
- bands=[makeBand(h*.06,h*.88,14,Math.max(12,Math.min(18,w/70)),.2,'candle'),makeBand(h*.1,h*.8,8,9,.17,'line')];
+ bands=[makeBand(h*.06,h*.88,10,Math.max(12,Math.min(18,w/70)),.2,'candle'),makeBand(h*.1,h*.8,6,9,.17,'line')];
  coins=Array.from({length:Math.max(5,Math.round(w/150))},()=>({x:rnd(0,w),y:rnd(-h,h),v:rnd(14,28),s:rnd(16,28),r:rnd(0,6)}))}
 function draw(dt){x.clearRect(0,0,w,h);
  bands.forEach(b=>{b.off+=b.speed*dt;while(b.off>=b.step){b.off-=b.step;b.pts.shift();b.pts.push(b.next())}
