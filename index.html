@@ -146,13 +146,13 @@ section[hidden]{display:none}
 <div class="wrap">
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div></div>
-<div class="sub">Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.</div>
+<div class="sub" id="hsub">Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.</div>
 <div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="game">Daily game</button><button class="mt" role="tab" data-p="time">Time machine</button><button class="mt" role="tab" data-p="stock">Stock of the day</button></div>
 
 <section id="p-game">
 <div id="game"></div>
 <div id="score"></div>
-<details class="card" id="lvbox"><summary><h2>Levels, XP and badges</h2></summary><div class="hud" id="hud"></div><h3 style="margin-top:14px">Badges</h3><div id="badges" class="badges" style="margin-top:8px"></div></details>
+<details class="card" id="lvbox"><summary><h2>Streak and badges</h2></summary><div class="hud" id="hud"></div><h3 style="margin-top:14px">Badges</h3><div id="badges" class="badges" style="margin-top:8px"></div></details>
 </section>
 
 <section id="p-time" hidden>
@@ -183,7 +183,7 @@ section[hidden]{display:none}
 
 
 
-<p class="note">Educational use only, not investment advice. Game answers and stock figures come from public news and data sites near the dates shown, and some are derived or rounded; verify current numbers on your brokerage or charting platform. Chart questions and the chart gym use simulated practice data, not real stocks. Scores, XP, streaks and predictions are saved only in this browser.</p>
+<p class="note">Educational use only, not investment advice. Game answers and stock figures come from public news and data sites near the dates shown, and some are derived or rounded; verify current numbers on your brokerage or charting platform. Chart questions and the chart gym use simulated practice data, not real stocks. Scores, streaks and predictions are saved only in this browser.</p>
 <p class="note"><strong>About.</strong> Stock of the Day is a free learning game, not a brokerage or advisory service, and nothing here is a recommendation to buy or sell any security. Facts and prices are gathered from public sources (company reports and investor pages, Fortune, stockanalysis.com and other news and data sites) near the dates shown, and each game answer links to its source. Errors are possible, so check an official source before relying on any number. Your scores and progress are saved only in your own browser.</p>
 </div>
 <div class="toast" id="toast"></div>
@@ -264,13 +264,12 @@ const fmtD=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'short
 $('#dateline').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 
 let store={};try{store=JSON.parse(localStorage.getItem('sotd')||'{}')||{}}catch(e){}
-const G=store.game=Object.assign({xp:0,days:{},streak:0,last:'',answered:{},badges:{},preds:{},reads:{},lingo:{},perfect:{},correct:0,pc:0,pt:0,chartWins:0,chartDay:{},games:{},bulls:0},store.game||{});
+const G=store.game=Object.assign({streak:0,last:'',answered:{},badges:{},preds:{},reads:{},lingo:{},perfect:{},correct:0,pc:0,pt:0,chartWins:0,chartDay:{},games:{},bulls:0},store.game||{});
 const save=()=>{try{localStorage.setItem('sotd',JSON.stringify(store))}catch(e){}};
 let q=[],busy=false;
 function toast(m){q.push(m);if(!busy)nextToast()}
 function nextToast(){const m=q.shift();if(!m){busy=false;return}busy=true;const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>{t.classList.remove('on');setTimeout(nextToast,250)},1700)}
 
-const LV=[[0,'Rookie'],[100,'Apprentice'],[300,'Chart Reader'],[700,'Analyst'],[1500,'Strategist'],[3000,'Market Pro']];
 const BADGES=[
 {id:'first',n:'First Blood',d:'Answer a quiz question correctly',t:()=>G.correct>=1},
 {id:'flaw',n:'Flawless',d:'Ace every question in one stock quiz',t:()=>Object.keys(G.perfect).length>=1},
@@ -280,7 +279,6 @@ const BADGES=[
 {id:'hot',n:'Hot Hand',d:'3 correct predictions',t:()=>G.pc>=3},
 {id:'eye',n:'Eagle Eye',d:'Win 5 chart challenges',t:()=>G.chartWins>=5},
 {id:'whiz',n:'Chart Whiz',d:'Win 25 chart challenges',t:()=>G.chartWins>=25},
-{id:'star',n:'Rising Star',d:'Earn 500 XP',t:()=>G.xp>=500},
 {id:'vocab',n:'Vocab Builder',d:'Master 5 lingo terms',t:()=>Object.keys(G.lingo).length>=5},
 {id:'jour',n:'Journaler',d:'Log your read on 3 stocks',t:()=>Object.keys(G.reads).length>=3},
 {id:'gdeb',n:'Game On',d:'Finish your first daily game',t:()=>Object.values(G.games).some(g=>g.done)},
@@ -289,11 +287,9 @@ const BADGES=[
 {id:'bull',n:'Bullseye',d:'Guess a number within 1%',t:()=>(G.bulls||0)>=1},
 {id:'g7',n:'Regular',d:'Finish 7 daily games',t:()=>Object.values(G.games).filter(g=>g.done).length>=7}];
 function touch(){const t=T();if(G.last===t)return;G.streak=(G.last&&G.last>=prevWD())?(G.streak||0)+1:1;G.last=t}
-function lvl(x){let i=0;LV.forEach((l,j)=>{if(x>=l[0])i=j});return i}
-function addXP(n,why){const before=lvl(G.xp);touch();G.xp+=n;const t=T();G.days[t]=(G.days[t]||0)+n;toast('+'+n+' XP '+why);const after=lvl(G.xp);if(after>before)toast('Level up: '+LV[after][1]+'!');BADGES.forEach(b=>{if(!G.badges[b.id]&&b.t()){G.badges[b.id]=1;toast('Badge unlocked: '+b.n)}});save();hud();badges()}
-function hud(){const x=G.xp,i=lvl(x),nx=LV[i+1],pct=nx?Math.round((x-LV[i][0])/(nx[0]-LV[i][0])*100):100,t=G.days[T()]||0,best=Math.max(0,...Object.values(G.days));
-tick(i);$('#hud').innerHTML=`<div style="flex:1;min-width:190px"><div><strong class="lv">${LV[i][1]}</strong> · ${x} XP${nx?' · '+(nx[0]-x)+' to '+nx[1]:''}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div><strong>${G.streak||0}</strong> day streak</div><div>Today <strong>${t}</strong> XP · Best day <strong>${best}</strong></div>`}
-function tick(i){const it=STOCKS.map(s=>`${s.id} $${s.px} <b>${s.pxDate}</b>`).concat(['LVL <b>'+LV[i][1].toUpperCase()+'</b>','XP <b>'+G.xp+'</b>','STREAK <b>'+(G.streak||0)+'</b>']),l=it.join('  \u25C6  ')+'  \u25C6  ';$('#tick').innerHTML=l+l}
+function award(){touch();BADGES.forEach(b=>{if(!G.badges[b.id]&&b.t()){G.badges[b.id]=1;toast('Badge unlocked: '+b.n)}});save();hud();badges()}
+function hud(){tick();$('#hud').innerHTML=`<div><strong>${G.streak||0}</strong> day streak</div>`}
+function tick(){const it=STOCKS.map(s=>`${s.id} $${s.px} <b>${s.pxDate}</b>`).concat(['STREAK <b>'+(G.streak||0)+'</b>']),l=it.join('  \u25C6  ')+'  \u25C6  ';$('#tick').innerHTML=l+l}
 function badges(){$('#badges').innerHTML=BADGES.map(b=>`<div class="bd ${G.badges[b.id]?'':'off'}"><b>${b.n}</b>${b.d}</div>`).join('')}
 
 function ladder(L){const w=640,h=300,pad=24,mn=Math.min(...L.map(x=>x.v))-20,mx=Math.max(...L.map(x=>x.v))+20;
@@ -346,27 +342,27 @@ $('#view').innerHTML=`
 <div class="grid">${s.metrics.map(m=>`<div class="m"><div class="k">${m.k}</div><div class="v ${m.t}">${m.v}</div><p>${m.d}</p></div>`).join('')}</div></div>
 <div class="card"><h2>3. Technicals: what is the chart saying?</h2>${s.hist?tchart(s):(s.levels?ladder(s.levels):'')}<ul>${s.tech.map(t=>`<li>${t}</li>`).join('')}</ul>${(!s.hist&&s.levels)?'<div class="note">Levels are from news and technical-data sites near the date above; some support and resistance figures are 20-day figures.</div>':''}</div>
 <div class="card"><h2>4. Bull case vs bear case</h2><div class="two"><div><h3 class="good">What bulls say</h3><ul>${s.bull.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3 class="bad">What bears say</h3><ul>${s.bear.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>
-<div class="card"><h2>5. Quick quiz <span class="chip">+10 XP each, +15 for a perfect set</span></h2>${s.quiz.map((qq,qi)=>`<div data-qi="${qi}" style="margin:10px 0"><strong>${qq.q}</strong>${qq.o.map((o,oi)=>`<button class="opt" data-oi="${oi}">${o}</button>`).join('')}<div class="exp" hidden></div></div>`).join('')}</div>
-<div class="card"><h2>6. Predict the move <span class="chip">+5 XP to play, +30 if right</span></h2><p>Will ${s.id} close <strong>above $${s.px}</strong> (the ${s.pxDate} price) on <strong>${fmtD(s.target)}</strong>?</p>${predHtml}<div class="note">Record so far: ${G.pc} right out of ${G.pt} scored. Results are checked by the daily refresh, so they appear a day or so after the target date.</div></div>
-<div class="card"><h2>7. Your read <span class="chip">+5 XP</span></h2><div class="note">How does the overall picture look to you? A learning log, saved on this device.</div>
+<div class="card"><h2>5. Quick quiz</h2>${s.quiz.map((qq,qi)=>`<div data-qi="${qi}" style="margin:10px 0"><strong>${qq.q}</strong>${qq.o.map((o,oi)=>`<button class="opt" data-oi="${oi}">${o}</button>`).join('')}<div class="exp" hidden></div></div>`).join('')}</div>
+<div class="card"><h2>6. Predict the move</h2><p>Will ${s.id} close <strong>above $${s.px}</strong> (the ${s.pxDate} price) on <strong>${fmtD(s.target)}</strong>?</p>${predHtml}<div class="note">Record so far: ${G.pc} right out of ${G.pt} scored. Results are checked by the daily refresh, so they appear a day or so after the target date.</div></div>
+<div class="card"><h2>7. Your read</h2><div class="note">How does the overall picture look to you? A learning log, saved on this device.</div>
 <div class="read">${['Bullish','Neutral','Bearish'].map(r=>`<button data-r="${r}" aria-pressed="${sel===r}">${r}</button>`).join('')}</div>
 <textarea id="why" rows="3" placeholder="Why? One or two sentences.">${store[s.id+'_n']||''}</textarea></div>`;
 document.querySelectorAll('[data-qi]').forEach(d=>{const qi=+d.dataset.qi,qq=s.quiz[qi],key=rk+'|'+qi,e=d.querySelector('.exp');
 const lock=()=>d.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===qq.a)x.classList.add('ok')});
 if(G.answered[key]){lock();e.hidden=false;e.textContent=(G.answered[key]==='c'?'You got this one. ':'Answered. ')+qq.e}
 d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.oi,ok=i===qq.a;lock();if(!ok)b.classList.add('no');e.hidden=false;e.textContent=(ok?'Correct. ':'Not quite. ')+qq.e;
-if(!G.answered[key]){G.answered[key]=ok?'c':'w';if(ok){G.correct++;addXP(10,'correct answer')}else save();
-if(s.quiz.every((_,j)=>G.answered[rk+'|'+j]==='c')&&!G.perfect[rk]){G.perfect[rk]=1;addXP(15,'perfect quiz')}}})});
+if(!G.answered[key]){G.answered[key]=ok?'c':'w';if(ok){G.correct++;award()}else save();
+if(s.quiz.every((_,j)=>G.answered[rk+'|'+j]==='c')&&!G.perfect[rk]){G.perfect[rk]=1;award()}}})});
 document.querySelectorAll('.rng').forEach(b=>b.onclick=()=>{HR[s.id]=b.dataset.r;render()});
-document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(G.preds[pk])return;G.preds[pk]={dir:b.dataset.d,px:s.px,tgt:s.target};save();addXP(5,'for locking in a call');render()});
-document.querySelectorAll('.read button[data-r]').forEach(b=>b.onclick=()=>{store[s.id]=b.dataset.r;save();if(!G.reads[rk]){G.reads[rk]=1;addXP(5,'for logging your read')}render()});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(G.preds[pk])return;G.preds[pk]={dir:b.dataset.d,px:s.px,tgt:s.target};save();award();render()});
+document.querySelectorAll('.read button[data-r]').forEach(b=>b.onclick=()=>{store[s.id]=b.dataset.r;save();if(!G.reads[rk]){G.reads[rk]=1;award()}render()});
 $('#why').oninput=e=>{store[s.id+'_n']=e.target.value;save()}}
 
 function pastCard(){const rows=PAST.map(p=>{const k=p.id+'|'+p.target,pr=G.preds[k];let res=p.after!=null?`closed $${p.after} vs $${p.px} (${((p.after/p.px-1)*100).toFixed(1)}%)`:`result pending (target ${fmtD(p.target)})`;
 const you=pr?` · you said ${pr.dir==='up'?'higher':'lower'}${pr.done?(pr.ok?' ✔':' ✘'):''}`:'';
 return `<li><strong>${p.name} (${p.id})</strong> · ${p.date}<br><span class="note">${p.takeaway} · ${res}${you}</span></li>`}).join('');
 $('#past').innerHTML=`<h2>Past picks and results</h2>${rows?'<ul>'+rows+'</ul>':'<div class="note">Nothing here yet. Yesterday\'s picks move here after each daily refresh, along with how they actually closed.</div>'}`}
-function resolveAll(){PAST.forEach(p=>{if(p.after==null)return;const pr=G.preds[p.id+'|'+p.target];if(!pr||pr.done)return;const ok=(p.after>p.px)===(pr.dir==='up');pr.done=1;pr.ok=ok;G.pt++;if(ok){G.pc++;addXP(30,'correct call on '+p.id)}else{save();toast('Call on '+p.id+' missed. Check Past picks to learn why.')}})}
+function resolveAll(){PAST.forEach(p=>{if(p.after==null)return;const pr=G.preds[p.id+'|'+p.target];if(!pr||pr.done)return;const ok=(p.after>p.px)===(pr.dir==='up');pr.done=1;pr.ok=ok;G.pt++;if(ok){G.pc++;award()}else{save();toast('Call on '+p.id+' missed. Check Past picks to learn why.')}})}
 
 /* ---- Chart gym ---- */
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -400,24 +396,24 @@ r.lines.forEach(l=>s+=path(l.d,l.c,1.8));s+=path(r.p,'var(--ink)',2);return s+'<
 let gym=null;
 function newRound(){const t=T(),k=G.chartDay[t]||0,scored=k<5,types=['trend','cross','break'],seed=scored?hashStr(t+':'+k):Math.floor(Math.random()*4e9),type=scored?types[k%3]:types[Math.floor(Math.random()*3)];gym=Object.assign(gen(seed,type),{scored,k,done:false})}
 function gymCard(){if(!gym)newRound();const g=gym,t=T(),k=G.chartDay[t]||0;
-$('#gym').innerHTML=`<h2>Chart gym <span class="chip">${g.scored?'+15 XP per win':'practice, no XP'}</span></h2><div class="note">Simulated charts to train your eye. Scored rounds today: ${Math.min(k,5)}/5.</div>${chartSvg(g)}
+$('#gym').innerHTML=`<h2>Chart gym <span class="chip">${g.scored?'scored round':'practice round'}</span></h2><div class="note">Simulated charts to train your eye. Scored rounds today: ${Math.min(k,5)}/5.</div>${chartSvg(g)}
 <div class="leg"><span><i style="background:var(--ink)"></i>Price</span>${g.lines.map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')}</div>
 <p><strong>${g.q}</strong></p>${g.o.map((o,i)=>`<button class="opt" data-gi="${i}">${o}</button>`).join('')}<div class="exp" id="gexp" hidden></div><div id="gnext" style="margin-top:8px" hidden><button class="go">Next chart</button></div>`;
 document.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{if(g.done)return;g.done=true;const i=+b.dataset.gi,ok=i===g.a;
 document.querySelectorAll('[data-gi]').forEach((x,j)=>{x.disabled=true;if(j===g.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
 const e=$('#gexp');e.hidden=false;e.textContent=(ok?'Correct. ':'Not quite. ')+g.e;$('#gnext').hidden=false;
-if(g.scored){G.chartDay[t]=(G.chartDay[t]||0)+1;if(ok){G.chartWins++;addXP(15,'chart win')}else save()}});
+if(g.scored){G.chartDay[t]=(G.chartDay[t]||0)+1;if(ok){G.chartWins++;award()}else save()}});
 $('#gnext button').onclick=()=>{newRound();gymCard()}}
 
 
 function lingo(){const rest=LINGO.filter(x=>!G.lingo[x.t]),mastered=LINGO.filter(x=>G.lingo[x.t]);const cur=[0,1,2].map(i=>{const t=(G.slots||[])[i];return t&&!G.lingo[t]&&LINGO.some(x=>x.t===t)?t:null}),taken=new Set(cur.filter(Boolean));for(let i=0;i<3;i++)if(!cur[i]){const n=LINGO.find(x=>!G.lingo[x.t]&&!taken.has(x.t));if(n){cur[i]=n.t;taken.add(n.t)}}G.slots=cur;save();const act=cur.filter(Boolean).map(t=>LINGO.find(x=>x.t===t));
-$('#lingo').innerHTML=`<h2>Lingo flashcards <span class="chip">${mastered.length} mastered · ${rest.length} to go</span></h2><div class="note">Tap a card to flip it. Mark it "I know it" and a new term takes its place (+10 XP). Cards you don't mark stay here until you do.</div>`+
+$('#lingo').innerHTML=`<h2>Lingo flashcards <span class="chip">${mastered.length} mastered · ${rest.length} to go</span></h2><div class="note">Tap a card to flip it. Mark it "I know it" and a new term takes its place. Cards you don't mark stay here until you do.</div>`+
 (act.length?`<div class="fc">${act.map((x,i)=>`<div class="flash" data-i="${i}"><div class="front"><div class="cat">${x.cat}</div><div class="term">${x.t}</div><div class="hint">tap to flip</div></div><div class="back" hidden><div class="cat">${x.cat}</div><div><strong>${x.t}</strong>: ${x.def}</div><div class="ex">${x.ex}</div><div class="acts"><button class="again">Not yet</button><button class="know">I know it</button></div></div></div>`).join('')}</div>`:'<p>You have mastered every term in the deck. New terms arrive with the daily refresh.</p>')+
 (mastered.length?`<details><summary>Mastered terms (${mastered.length})</summary>${mastered.map(x=>`<div class="exp"><strong>${x.t}</strong>: ${x.def} <button class="opt" data-un="${x.t.replace(/"/g,'&quot;')}" style="display:inline-block;width:auto;padding:3px 8px;margin:4px 0">Review again</button></div>`).join('')}</details>`:'');
 document.querySelectorAll('#lingo .flash').forEach(d=>{const x=act[+d.dataset.i],f=d.querySelector('.front'),b=d.querySelector('.back');
 f.onclick=()=>{f.hidden=true;b.hidden=false};
 d.querySelector('.again').onclick=e=>{e.stopPropagation();b.hidden=true;f.hidden=false};
-d.querySelector('.know').onclick=e=>{e.stopPropagation();G.lingo[x.t]=1;addXP(10,'term mastered');lingo()}});
+d.querySelector('.know').onclick=e=>{e.stopPropagation();G.lingo[x.t]=1;award();lingo()}});
 document.querySelectorAll('#lingo [data-un]').forEach(b=>b.onclick=()=>{delete G.lingo[b.dataset.un];save();lingo()})}
 
 /* ---- Daily game ---- */
@@ -482,8 +478,8 @@ if(q.t==='num'&&Math.abs(x-q.a)/Math.abs(q.a)<=.01)G.bulls=(G.bulls||0)+1;
 FB={i:k};
 const n=Q.length,mx=Q.reduce((a,z)=>a+qMax(z),0);
 if(st.r.length===n){const tot=st.r.reduce((a,z)=>a+z.s,0);st.done=1;st.tot=tot;st.mx=mx;save();
-addXP(Math.round(s/qMax(q)*20),'for that answer');addXP(25,'for finishing the daily game');if(tot>=.9*mx)addXP(50,'for a 90%+ day')}
-else{save();addXP(Math.round(s/qMax(q)*20),'for that answer')}
+award()}
+else{save();award()}
 gameView();scoreCard()}
 function gameList(){return Object.entries(G.games).filter(([,g])=>g.done).map(([id,g])=>({key:id,id:id.slice(0,10),tot:g.tot,mx:g.mx,r:g.r})).sort((a,b)=>a.key<b.key?-1:1)}
 function pwOf(s){const d=new Date(s+'T12:00:00');do{d.setDate(d.getDate()-1)}while(d.getDay()===0||d.getDay()===6);return iso(d)}
@@ -498,7 +494,8 @@ el.innerHTML=`<div class="card"><h2>Your scorecard</h2><div class="stats"><div><
 <h3 style="margin-top:14px">${last.length>1?'Last '+last.length+' games':'Your first game'}</h3><div class="bars">${[...pad(last.length),...last].map(g=>g?`<div class="${cls(g.tot,g.mx)}${g.key===gid?' today':''}" style="height:${Math.max(4,Math.round(g.tot/g.mx*100))}%" title="${fmtD(g.id)}: ${g.tot}/${g.mx}"></div>`:'<div style="background:none"></div>').join('')}</div><div class="blab">${[...pad(last.length),...last].map(g=>`<span>${g?g.id.slice(5).replace('-','/'):''}</span>`).join('')}</div>
 ${(fm.length>1&&L.length>=3)?`<p class="note" style="margin-top:10px">Strongest format: <strong>${GT[fm[0].t]||fm[0].t}</strong> (${fm[0].p}%). Weakest: <strong>${GT[fm[fm.length-1].t]||fm[fm.length-1].t}</strong> (${fm[fm.length-1].p}%).</p>`:''}</div>
 <div class="card hof"><h2>Your leaderboard: best days</h2><ul>${best.slice(0,5).map((g,i)=>`<li><span class="md">${medals[i]}</span><strong>${g.tot}/${g.mx}</strong> <span class="note">${fmtD(g.id)} \u00B7 ${g.r.map(r=>emo(r.s,r.m||100)).join('')}</span></li>`).join('')}</ul><div class="note">Beat your own record, then challenge friends by sharing your result.</div></div>`}
-function mainTabs(){const pick=p=>{['game','time','stock'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
+const TABDESC={game:'Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.',time:'One trip back in time every weekday. Study a real company\'s chart, technical signals and fundamentals as of a past date, choose Buy and hold, Skip it or Short it, then see how it really played out. A game of hindsight, not advice.',stock:'One stock a day, explained: what the business does, the key numbers, what the chart is saying, then a quick quiz and a prediction. Training tools are at the bottom. For learning, not for telling you what to buy.'};
+function mainTabs(){const pick=p=>{$('#hsub').textContent=TABDESC[p];['game','time','stock'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
 document.querySelectorAll('.mt').forEach(b=>b.onclick=()=>pick(b.dataset.p));let h=(location.hash||'').slice(1);if(h==='train')h='stock';pick(['game','time','stock'].includes(h)?h:'game')}
 
 function tmKey(q){return q.name+'|'+q.start.date+'|'+q.end.date}
@@ -516,12 +513,12 @@ if(q.hist&&q.hist.length>=22){const T2=techOf(q.hist),lines=[];if(T2.m50)lines.p
 h+=`<h3 style="margin-top:12px">Price chart</h3>`+chartSvg({p:T2.c,lines,label:'Daily closing prices before the decision date'})+`<div class="leg"><span><i style="background:var(--ink)"></i>Daily close</span>${lines.map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')}</div><div class="note">${esc(q.histnote||'')} Averages and indicators below are calculated from these closes.</div>`;
 h+=`<h3 style="margin-top:12px">Technical snapshot</h3><div class="grid" style="margin:8px 0">${T2.o.map(m=>`<div class="m"><div class="k">${esc(m.k)}</div><div class="v ${m.t||''}">${esc(m.v)}</div><p>${esc(m.d)}</p></div>`).join('')}</div>`}
 h+=`<h3 style="margin-top:12px">Fundamentals</h3><div class="grid" style="margin:8px 0">${q.kpis.map(m=>`<div class="m"><div class="k">${esc(m.k)}</div><div class="v">${esc(m.v)}</div><p>${esc(m.d||'')}</p></div>`).join('')}</div>`;return h}
-function tmView(){const el=$('#tm');if(!el)return;G.tm=G.tm||{};const Q=TIME.q;let h=`<div class="card"><div class="qtag">Time machine</div><div class="qq">One trip back in time every weekday.</div><div class="note">Study a real company as it looked on a past date: its chart, technical signals and fundamentals. Then choose Buy and hold, Skip it or Short it and see how it played out with real prices up to today. A game of hindsight, not advice.</div></div>`;
+function tmView(){const el=$('#tm');if(!el)return;G.tm=G.tm||{};const Q=TIME.q;let h='';
 Q.forEach((q,i)=>{const r=G.tm[tmKey(q)];
 if(r){h+=fbInvest(q,r,'')+`<details class="card"><summary><h2>What you were shown</h2></summary>${tmInfo(q)}</details>`}
 else{h+=`<div class="card" data-ti="${i}"><div class="qtag">Today's scenario \u00B7 100 pts</div><div class="qq">${esc(q.q)}</div><div class="note">${esc(q.ctx||'')}</div>${tmInfo(q)}<h3 style="margin-top:14px">Your call</h3>`+['Buy and hold','Skip it','Short it (bet on a fall)'].map((o,j)=>`<button class="opt" data-ti="${i}" data-oi="${j}">${o}</button>`).join('')+`<div class="note" style="margin-top:6px">Hindsight game, not advice. Past results do not predict the future.</div></div>`}});
 el.innerHTML=h;
-el.querySelectorAll('button.opt[data-ti]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);G.tm[tmKey(q)]={s,x};addXP(Math.round(s/100*20),'Time machine');save();tmView();hud()})}
+el.querySelectorAll('button.opt[data-ti]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);G.tm[tmKey(q)]={s,x};award();save();tmView();hud()})}
 function lab(){const p=+$('#lp').value,a=+$('#l50').value,b=+$('#l200').value,r=+$('#lr').value;const o=[];
 if(p>a&&p>b)o.push('Price is above both averages: <strong class="good">uptrend structure</strong>.');else if(p<a&&p<b)o.push('Price is below both averages: <strong class="bad">downtrend structure</strong>.');else o.push('Price is between the two averages: <strong class="warn">mixed or transitioning</strong>.');
 o.push(a>b?'50-day is above the 200-day (golden-cross territory): longer-term momentum is positive.':'50-day is below the 200-day (death-cross territory): longer-term momentum is weak.');
