@@ -147,7 +147,7 @@ section[hidden]{display:none}
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div></div>
 <div class="sub">Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.</div>
-<div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="game">Daily game</button><button class="mt" role="tab" data-p="stock">Stock of the day</button><button class="mt" role="tab" data-p="train">Training</button></div>
+<div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="game">Daily game</button><button class="mt" role="tab" data-p="time">Time machine</button><button class="mt" role="tab" data-p="stock">Stock of the day</button></div>
 
 <section id="p-game">
 <div id="game"></div>
@@ -155,13 +155,15 @@ section[hidden]{display:none}
 <details class="card" id="lvbox"><summary><h2>Levels, XP and badges</h2></summary><div class="hud" id="hud"></div><h3 style="margin-top:14px">Badges</h3><div id="badges" class="badges" style="margin-top:8px"></div></details>
 </section>
 
+<section id="p-time" hidden>
+<div id="tm"></div>
+</section>
+
 <section id="p-stock" hidden>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="view"></div>
 <div class="card" id="past"></div>
-</section>
-
-<section id="p-train" hidden>
+<details class="card" id="trbox"><summary><h2>Training: chart gym, flashcards, Technical Lab</h2></summary><div id="trin">
 <div class="card" id="gym"></div>
 <div class="card" id="lingo"></div>
 <div class="card">
@@ -176,7 +178,10 @@ section[hidden]{display:none}
 <div id="labout" class="exp" style="margin-top:10px"></div>
 </div>
 
+</div></details>
 </section>
+
+
 
 <p class="note">Educational use only, not investment advice. Game answers and stock figures come from public news and data sites near the dates shown, and some are derived or rounded; verify current numbers on your brokerage or charting platform. Chart questions and the chart gym use simulated practice data, not real stocks. Scores, XP, streaks and predictions are saved only in this browser.</p>
 <p class="note"><strong>About.</strong> Stock of the Day is a free learning game, not a brokerage or advisory service, and nothing here is a recommendation to buy or sell any security. Facts and prices are gathered from public sources (company reports and investor pages, Fortune, stockanalysis.com and other news and data sites) near the dates shown, and each game answer links to its source. Errors are possible, so check an official source before relying on any number. Your scores and progress are saved only in your own browser.</p>
@@ -214,12 +219,19 @@ const PAST=[
 {id:'COST',name:'Costco Wholesale',date:'Dec 10, 2026',takeaway:'A great business at a rich valuation (about 53x earnings), with part of the EPS beat coming from one-time items.',px:1066,pxDate:'Dec 10',target:'2026-12-18',after:null}
 ];
 /*PAST_END*/
+/*TIME_START*/
+const TIME={id:'2026-12-16',q:[
+{t:'invest',q:'It is December 30, 2022. Mystery company: a global athletic footwear and apparel brand. What would you have done with it, holding until early December 2026?',ctx:'The stock fell 29.4% during 2022 and closed the year at $114.14.',kpis:[{k:'Revenue (FY2022)',v:'$46.7B',d:'Up 5% from the year before'},{k:'Gross margin',v:'46.0%',d:'Up 1.2 points'},{k:'Net income',v:'$6.0B',d:'Up 6%'},{k:'EPS (diluted)',v:'$3.75',d:'Up 5%. P/E about 30x (derived)'},{k:'Direct-to-consumer sales',v:'$18.7B',d:'Up 14%, its fastest-growing channel'}],name:'Nike (NKE)',start:{date:'Dec 30, 2022',px:114.14},end:{date:'Dec 4, 2026',px:34.74},e:'Strong numbers in 2022 did not protect the stock: it fell about 70% as Nike faced weaker China sales, tariffs and margin pressure, and management guided to a revenue decline for fiscal 2027. A great business can still be a poor investment if the price already assumes the good news.',srcs:['https://old.statmuse.com/money/ask/nike+stock+price+in+2022','https://fool.com/investing/2026/12/06/should-you-avoid-nike-stock-even-down-80-from-its-peak','https://quartr.com/events/nike-inc-nke-q4-2022_QZYTOp9','https://www.asktraders.com/analysis/nike-shares-fall-8-6-in-a-month-after-investor-day-reversal/']},
+{t:'invest',q:'It is December 30, 2022. Mystery company: a social media and messaging giant whose revenue just shrank for the year. What would you have done with it, holding until December 11, 2026?',ctx:'The stock fell about 64% during 2022 and closed the year at $120.34.',kpis:[{k:'Revenue (2022)',v:'$116.6B',d:'Down 1% from the year before'},{k:'Net income',v:'$23.2B',d:'Down 41%'},{k:'Operating margin',v:'25%',d:'Down from 40% the year before'},{k:'Headcount',v:'86,482',d:'Up 20% in a year'},{k:'Daily active people',v:'2.96B',d:'Up 5% across its apps'}],name:'Meta Platforms (META)',start:{date:'Dec 30, 2022',px:120.34},end:{date:'Dec 11, 2026',px:687.34},e:'Profits had just fallen sharply and spending was soaring, yet the stock went up nearly sixfold as the company cut costs under its Year of Efficiency plan and kept growing its audience. Buying when the news looks worst is hard, and it can pay off when the underlying business stays strong.',srcs:['https://convextrade.com/metrics/meta/history/2022','https://investor.atmeta.com/investor-news/press-release-details/2023/Meta-Reports-Fourth-Quarter-and-Full-Year-2022-Results/','https://www.tipranks.com/news/press-releases/meta-reports-fourth-quarter-and-full-year-2022-results','https://markets.chroniclejournal.com/thepilotnews/quote/nq:meta']},
+{t:'invest',q:'It is December 30, 2022. Mystery company: the best-known maker of computer processors, in the middle of a costly turnaround. What would you have done with it, holding until December 11, 2026?',ctx:'The stock fell 48.7% during 2022 and closed the year at $26.43.',kpis:[{k:'Revenue (2022)',v:'$63.1B',d:'Down 20%'},{k:'Gross margin',v:'42.6%',d:'Down 12.8 points'},{k:'Net income (GAAP)',v:'$8.0B',d:'Down 60%'},{k:'EPS (GAAP)',v:'$1.94',d:'Down 60%'},{k:'Dividends paid',v:'$6.0B',d:'Free cash flow was negative'}],name:'Intel (INTC)',start:{date:'Dec 30, 2022',px:26.43},end:{date:'Dec 11, 2026',px:54.65},e:'Shrinking sales and falling profits made the stock look broken, and it roughly doubled over the four years. But the ride was wild: it peaked at a $140.94 close in June 2026 before dropping sharply, so timing and patience mattered as much as the starting price.',srcs:['https://www.averageannualreturn.com/intc/2022.html','https://www.intc.com/news-events/press-releases/detail/1600/intel-reports-fourth-quarter-and-full-year-2022-financial','https://www.nasdaq.com/articles/why-intel-stock-nearly-doubled-in-2023','https://fourweekmba.com/intel-stock/']}
+]};
+/*TIME_END*/
 /*DAILY_START*/
-const DAILY={id:'2026-12-16',theme:'Revenue giants and a trip back in time',q:[
+const DAILY={id:'2026-12-16',theme:'Who is really biggest? Revenue edition',q:[
 {t:'multi',q:'Pick the FIVE of these nine companies that rank in the top 10 of the 2026 Fortune Global 500 by revenue.',items:['Amazon','Walmart','UnitedHealth Group','Apple','Alphabet','Microsoft','Nvidia','Meta','Tesla'],pick:5,ans:[0,1,2,3,4],e:'The top 10 is Amazon, Walmart, State Grid, UnitedHealth, Saudi Aramco, Apple, McKesson, Alphabet, CVS Health and China National Petroleum. Microsoft is 18th, Nvidia 28th, Meta 30th and Tesla 116th. Amazon passed Walmart for No. 1 this year.',src:'https://fortune.com/ranking/global500/2026/explore/'},
 {t:'num',q:'What was Microsoft\'s total revenue for fiscal 2026 (the year ended June 30, 2026), in billions of dollars?',a:331.8,pre:'$',suf:'B',e:'Microsoft reported $331.8 billion, up 18%. Azure alone passed $100 billion for the first time.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
 {t:'order',q:'Rank these five tech giants by revenue, highest first, using their ranks on the 2026 Fortune Global 500.',by:'Tap from highest revenue to lowest',items:['Apple','Alphabet','Microsoft','Nvidia','Meta'],vals:['#6','#8','#18','#28','#30'],e:'Apple and Alphabet each brought in over $400 billion. Nvidia jumped 38 spots this year on the AI chip boom.',src:'https://fortune.com/ranking/global500/2026/explore/'},
-{t:'invest',q:'It is December 30, 2022. Mystery company: a global athletic footwear and apparel brand. What would you have done with it, holding until early December 2026?',ctx:'The stock fell 29.4% during 2022 and closed the year at $114.14.',kpis:[{k:'Revenue (FY2022)',v:'$46.7B',d:'Up 5% from the year before'},{k:'Gross margin',v:'46.0%',d:'Up 1.2 points'},{k:'Net income',v:'$6.0B',d:'Up 6%'},{k:'EPS (diluted)',v:'$3.75',d:'Up 5%. P/E about 30x (derived)'},{k:'Direct-to-consumer sales',v:'$18.7B',d:'Up 14%, its fastest-growing channel'}],name:'Nike (NKE)',start:{date:'Dec 30, 2022',px:114.14},end:{date:'Dec 4, 2026',px:34.74},e:'Strong numbers in 2022 did not protect the stock: it fell about 70% as Nike faced weaker China sales, tariffs and margin pressure, and management guided to a revenue decline for fiscal 2027. A great business can still be a poor investment if the price already assumes the good news.',srcs:['https://old.statmuse.com/money/ask/nike+stock+price+in+2022','https://fool.com/investing/2026/12/06/should-you-avoid-nike-stock-even-down-80-from-its-peak','https://quartr.com/events/nike-inc-nke-q4-2022_QZYTOp9','https://www.asktraders.com/analysis/nike-shares-fall-8-6-in-a-month-after-investor-day-reversal/']},
+{t:'chart',kind:'cross',e:''},
 {t:'mc',q:'Microsoft said its Microsoft 365 Copilot AI assistant reached how many paid seats by the end of fiscal 2026?',o:['About 5 million','About 10 million','Over 30 million','About 60 million','Over 100 million'],a:2,e:'Microsoft reported more than 30 million paid Copilot seats. Investors watch seat growth to judge whether heavy AI spending is paying off.',src:'https://microsoft.com/investor/reports/ar26/index.html'}
 ]};
 /*DAILY_END*/
@@ -447,7 +459,7 @@ return `<div class="card"><div class="qtag">${GT[q.t]||'Question'} \u00B7 ${qMax
 function fbInvest(q,r,btn){const m=qMax(q),f=r.s/m,ret=(q.end.px/q.start.px-1)*100,end$=Math.round(1000*q.end.px/q.start.px),gain=end$-1000,best=Math.abs(ret)<5?1:ret>0?0:2,names=['Buy and hold','Skip it','Short it'];
 const links=(q.srcs||(q.src?[q.src]:[])).filter(u=>typeof u==='string'&&u.startsWith('https://')).slice(0,4).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--acc)">Source ${i+1}</a>`).join(' \u00B7 ');
 const usd=v=>'$'+Math.abs(v).toLocaleString('en-US');
-return `<div class="card"><div class="verdict ${f>=.8?'good':f>=.4?'warn':'bad'}">${f>=.99?'Great call!':f>=.4?'Fair call.':'Tough one.'} +${r.s} pts</div><div class="qq">The mystery company was ${esc(q.name)}.</div><p><strong>You chose:</strong> ${names[r.x]} \u00B7 <strong>Best call:</strong> ${names[best]}</p><p>${esc(q.start.date)} close <strong>$${q.start.px}</strong> \u2192 ${esc(q.end.date)} close <strong>$${q.end.px}</strong>: <strong class="${ret>=0?'good':'bad'}">${ret>=0?'+':''}${ret.toFixed(1)}%</strong> (price only, dividends not included).</p><div class="grid" style="margin:8px 0"><div class="m"><div class="k">Buy and hold</div><div class="v ${gain>=0?'good':'bad'}">$1,000 \u2192 ${'$'+end$.toLocaleString('en-US')}</div></div><div class="m"><div class="k">Skip it</div><div class="v">$1,000 \u2192 $1,000</div></div><div class="m"><div class="k">Short it</div><div class="v ${gain<=0?'good':'bad'}">${gain<=0?'+':'-'}${usd(gain)}</div><p>before borrowing costs and fees</p></div></div><div class="exp">${esc(q.e)}${links?' '+links:''}</div><div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div></div>`}
+return `<div class="card"><div class="verdict ${f>=.8?'good':f>=.4?'warn':'bad'}">${f>=.99?'Great call!':f>=.4?'Fair call.':'Tough one.'} +${r.s} pts</div><div class="qq">The mystery company was ${esc(q.name)}.</div><p><strong>You chose:</strong> ${names[r.x]} \u00B7 <strong>Best call:</strong> ${names[best]}</p><p>${esc(q.start.date)} close <strong>$${q.start.px}</strong> \u2192 ${esc(q.end.date)} close <strong>$${q.end.px}</strong>: <strong class="${ret>=0?'good':'bad'}">${ret>=0?'+':''}${ret.toFixed(1)}%</strong> (price only, dividends not included).</p><div class="grid" style="margin:8px 0"><div class="m"><div class="k">Buy and hold</div><div class="v ${gain>=0?'good':'bad'}">$1,000 \u2192 ${'$'+end$.toLocaleString('en-US')}</div></div><div class="m"><div class="k">Skip it</div><div class="v">$1,000 \u2192 $1,000</div></div><div class="m"><div class="k">Short it</div><div class="v ${gain<=0?'good':'bad'}">${gain<=0?'+':'-'}${usd(gain)}</div><p>before borrowing costs and fees</p></div></div><div class="exp">${esc(q.e)}${links?' '+links:''}</div>${btn?`<div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div>`:''}</div>`}
 function fbCard(q,r,btn){if(q.t==='invest')return fbInvest(q,r,btn);const m=qMax(q),f=r.s/m;let ans='',you='',extra='';
 if(q.t==='num'){ans=fmtN(q,q.a);you=fmtN(q,r.x);const d=(r.x/q.a-1)*100;extra=Math.abs(d)<=1?'Bullseye!':`You were ${Math.abs(d).toFixed(1)}% ${d>0?'too high':'too low'}.`}
 else if(q.t==='order'){ans=q.items.map((x,i)=>`${i+1}. ${esc(x)}${q.vals?' ('+esc(q.vals[i])+')':''}`).join('<br>');you=r.x.map(j=>esc(q.items[j])).join(' \u2192 ')}
@@ -488,9 +500,17 @@ el.innerHTML=`<div class="card"><h2>Your scorecard</h2><div class="stats"><div><
 <h3 style="margin-top:14px">${last.length>1?'Last '+last.length+' games':'Your first game'}</h3><div class="bars">${[...pad(last.length),...last].map(g=>g?`<div class="${cls(g.tot,g.mx)}${g.key===gid?' today':''}" style="height:${Math.max(4,Math.round(g.tot/g.mx*100))}%" title="${fmtD(g.id)}: ${g.tot}/${g.mx}"></div>`:'<div style="background:none"></div>').join('')}</div><div class="blab">${[...pad(last.length),...last].map(g=>`<span>${g?g.id.slice(5).replace('-','/'):''}</span>`).join('')}</div>
 ${(fm.length>1&&L.length>=3)?`<p class="note" style="margin-top:10px">Strongest format: <strong>${GT[fm[0].t]||fm[0].t}</strong> (${fm[0].p}%). Weakest: <strong>${GT[fm[fm.length-1].t]||fm[fm.length-1].t}</strong> (${fm[fm.length-1].p}%).</p>`:''}</div>
 <div class="card hof"><h2>Your leaderboard: best days</h2><ul>${best.slice(0,5).map((g,i)=>`<li><span class="md">${medals[i]}</span><strong>${g.tot}/${g.mx}</strong> <span class="note">${fmtD(g.id)} \u00B7 ${g.r.map(r=>emo(r.s,r.m||100)).join('')}</span></li>`).join('')}</ul><div class="note">Beat your own record, then challenge friends by sharing your result.</div></div>`}
-function mainTabs(){const pick=p=>{['game','stock','train'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
-document.querySelectorAll('.mt').forEach(b=>b.onclick=()=>pick(b.dataset.p));const h=(location.hash||'').slice(1);pick(['game','stock','train'].includes(h)?h:'game')}
+function mainTabs(){const pick=p=>{['game','time','stock'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
+document.querySelectorAll('.mt').forEach(b=>b.onclick=()=>pick(b.dataset.p));let h=(location.hash||'').slice(1);if(h==='train')h='stock';pick(['game','time','stock'].includes(h)?h:'game')}
 
+function tmKey(q){return q.name+'|'+q.start.date+'|'+q.end.date}
+function tmView(){const el=$('#tm');if(!el)return;G.tm=G.tm||{};const Q=TIME.q;let done=0,pts=0;Q.forEach(q=>{const r=G.tm[tmKey(q)];if(r){done++;pts+=r.s}});
+let h=`<div class="card"><div class="qtag">Time machine</div><div class="qq">Travel back, size up a mystery company, make the call.</div><div class="note">Each scenario shows a few real numbers from a past year. Choose Buy and hold, Skip it or Short it, then see how it played out with real prices up to today. New scenarios every weekday. This is a game of hindsight, not advice.</div><div class="note" style="margin-top:8px">Today: ${done} of ${Q.length} played${done?` \u00B7 ${pts} of ${Q.length*100} pts`:''}</div></div>`;
+Q.forEach((q,i)=>{const r=G.tm[tmKey(q)];
+if(r){h+=fbInvest(q,r,'')}
+else{h+=`<div class="card" data-ti="${i}"><div class="qtag">Scenario ${i+1} of ${Q.length} \u00B7 100 pts</div><div class="qq">${esc(q.q)}</div><div class="note">${esc(q.ctx||'')}</div><div class="grid" style="margin:10px 0">${q.kpis.map(m=>`<div class="m"><div class="k">${esc(m.k)}</div><div class="v">${esc(m.v)}</div><p>${esc(m.d||'')}</p></div>`).join('')}</div>`+['Buy and hold','Skip it','Short it (bet on a fall)'].map((o,j)=>`<button class="opt" data-ti="${i}" data-oi="${j}">${o}</button>`).join('')+`<div class="note" style="margin-top:6px">Hindsight game, not advice. Past results do not predict the future.</div></div>`}});
+el.innerHTML=h;
+el.querySelectorAll('button.opt[data-ti]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);G.tm[tmKey(q)]={s,x};addXP(Math.round(s/100*20),'Time machine');save();tmView();hud()})}
 function lab(){const p=+$('#lp').value,a=+$('#l50').value,b=+$('#l200').value,r=+$('#lr').value;const o=[];
 if(p>a&&p>b)o.push('Price is above both averages: <strong class="good">uptrend structure</strong>.');else if(p<a&&p<b)o.push('Price is below both averages: <strong class="bad">downtrend structure</strong>.');else o.push('Price is between the two averages: <strong class="warn">mixed or transitioning</strong>.');
 o.push(a>b?'50-day is above the 200-day (golden-cross territory): longer-term momentum is positive.':'50-day is below the 200-day (death-cross territory): longer-term momentum is weak.');
@@ -515,7 +535,7 @@ st.textContent=(miss.length===4?'Could not find numbers for '+qv+'. Try the tick
 btn.disabled=false}
 $('#sbtn').onclick=fill;$('#sq').addEventListener('keydown',e=>{if(e.key==='Enter')fill()});
 ['#lp','#l50','#l200','#lr'].forEach(i=>$(i).addEventListener('input',lab));
-lab();mainTabs();hud();badges();render();gymCard();pastCard();resolveAll();pastCard();render();lingo();gameView();scoreCard();
+lab();mainTabs();hud();badges();render();gymCard();pastCard();resolveAll();pastCard();render();lingo();gameView();scoreCard();tmView();
 </script>
 </body>
 </html>
