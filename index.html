@@ -140,6 +140,13 @@ pre.share{background:var(--bg);border:3px dashed var(--line);padding:10px;font:5
 .hof .md{font:.7rem "Press Start 2P",monospace;color:var(--warn);min-width:28px}
 section[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tl{min-height:92px;padding:8px 6px;border:3px solid var(--line);background:var(--chip);color:var(--ink);font:.56rem/1.5 "Press Start 2P","Courier New",monospace;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 var(--sh);display:flex;align-items:center;justify-content:center;text-align:center}
+.tl:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+.tl.fl{background:var(--card);border-color:var(--acc);text-transform:none;font:500 .8rem/1.35 "Inter",system-ui,sans-serif;cursor:default;box-shadow:none;flex-direction:column;gap:4px}
+.tl.fl small{display:block;font:.5rem/1.4 "Press Start 2P","Courier New",monospace;color:var(--acc);text-transform:uppercase}
+.flag{padding:10px 12px;border:3px solid var(--bad);background:transparent;color:var(--bad);font:.58rem/1.5 "Press Start 2P","Courier New",monospace;text-transform:uppercase;cursor:pointer}
+.pts{font:700 2rem "IBM Plex Mono",monospace;color:var(--warn)}
 </style>
 </head>
 <body>
@@ -160,6 +167,8 @@ section[hidden]{display:none}
 </section>
 
 <section id="p-stock" hidden>
+<div id="tile"></div>
+<div id="sbody">
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="view"></div>
 <div class="card" id="past"></div>
@@ -179,6 +188,7 @@ section[hidden]{display:none}
 </div>
 
 </div></details>
+</div>
 </section>
 
 
@@ -224,6 +234,22 @@ const TIME={id:'2026-12-16',q:[
 {t:'invest',q:'It is December 30, 2022. Mystery company: a global athletic footwear and apparel brand. Read the chart and the numbers, then decide: what would you have done with it, holding until early December 2026?',ctx:'The stock fell about 30% during 2022 (from a $166.67 close at the end of 2021), then jumped about 12% on Dec 21 after its quarterly results. It closed 2022 at $117.01.',kpis:[{k:'Revenue (FY2022)',v:'$46.7B',d:'Up 5% from the year before'},{k:'Latest quarter revenue',v:'$13.3B',d:'Quarter ended Nov 30, 2022. Up 17%'},{k:'Gross margin (latest qtr)',v:'42.9%',d:'Down 3.0 points from a year earlier'},{k:'EPS (FY2022)',v:'$3.75',d:'Up 5%. P/E about 31x (derived: $117.01 / $3.75)'},{k:'Cash vs long-term debt',v:'$10.6B / $8.9B',d:'Cash and short-term investments vs long-term debt, Nov 30, 2022'},{k:'Inventories',v:'$9.3B',d:'Up 43% from a year earlier, but down from the prior quarter'}],hist:[["2022-06-01",118.68],["2022-06-02",123.41],["2022-06-03",120.95],["2022-06-06",120.23],["2022-06-07",121.67],["2022-06-08",122.4],["2022-06-09",118.6],["2022-06-10",114.73],["2022-06-13",110.44],["2022-06-14",110.72],["2022-06-15",113.44],["2022-06-16",107.12],["2022-06-17",107.34],["2022-06-21",108.68],["2022-06-22",104.92],["2022-06-23",108.0],["2022-06-24",112.91],["2022-06-27",110.5],["2022-06-28",102.78],["2022-06-29",103.25],["2022-06-30",102.2],["2022-07-01",101.18],["2022-07-05",104.32],["2022-07-06",104.23],["2022-07-07",108.13],["2022-07-08",107.93],["2022-07-11",105.11],["2022-07-12",103.76],["2022-07-13",105.11],["2022-07-14",103.22],["2022-07-15",104.7],["2022-07-18",103.94],["2022-07-19",109.19],["2022-07-20",111.11],["2022-07-21",111.62],["2022-07-22",109.12],["2022-07-25",109.28],["2022-07-26",105.2],["2022-07-27",107.86],["2022-07-28",112.23],["2022-07-29",114.92],["2022-08-01",114.3],["2022-08-02",111.77],["2022-08-03",114.28],["2022-08-04",114.48],["2022-08-05",113.87],["2022-08-08",114.0],["2022-08-09",110.11],["2022-08-10",113.14],["2022-08-11",114.1],["2022-08-12",116.07],["2022-08-15",116.32],["2022-08-16",118.06],["2022-08-17",117.04],["2022-08-18",116.01],["2022-08-19",113.16],["2022-08-22",110.34],["2022-08-23",110.68],["2022-08-24",111.41],["2022-08-25",113.22],["2022-08-26",108.28],["2022-08-29",107.88],["2022-08-30",107.86],["2022-08-31",106.45],["2022-09-01",106.49],["2022-09-02",105.74],["2022-09-06",105.15],["2022-09-07",108.48],["2022-09-08",108.73],["2022-09-09",110.97],["2022-09-12",112.38],["2022-09-13",105.72],["2022-09-14",107.0],["2022-09-15",105.5],["2022-09-16",104.12],["2022-09-19",107.21],["2022-09-20",102.42],["2022-09-21",99.79],["2022-09-22",98.55],["2022-09-23",97.02],["2022-09-26",96.06],["2022-09-27",96.29],["2022-09-28",98.7],["2022-09-29",95.33],["2022-09-30",83.12],["2022-10-03",85.4],["2022-10-04",88.64],["2022-10-05",91.1],["2022-10-06",90.17],["2022-10-07",87.16],["2022-10-10",86.69],["2022-10-11",87.99],["2022-10-12",88.51],["2022-10-13",89.56],["2022-10-14",87.55],["2022-10-17",89.97],["2022-10-18",89.68],["2022-10-19",88.57],["2022-10-20",86.83],["2022-10-21",88.5],["2022-10-24",88.01],["2022-10-25",91.72],["2022-10-26",92.39],["2022-10-27",90.54],["2022-10-28",93.83],["2022-10-31",92.68],["2022-11-01",93.77],["2022-11-02",90.3],["2022-11-03",90.4],["2022-11-04",95.79],["2022-11-07",93.44],["2022-11-08",93.75],["2022-11-09",92.1],["2022-11-10",99.49],["2022-11-11",106.09],["2022-11-14",104.39],["2022-11-15",106.71],["2022-11-16",105.23],["2022-11-17",105.36],["2022-11-18",105.42],["2022-11-21",103.83],["2022-11-22",105.97],["2022-11-23",106.65],["2022-11-25",105.96],["2022-11-28",104.96],["2022-11-29",106.25],["2022-11-30",109.69],["2022-12-01",111.11],["2022-12-02",112.2],["2022-12-05",109.62],["2022-12-06",107.93],["2022-12-07",108.33],["2022-12-08",111.36],["2022-12-09",109.42],["2022-12-12",112.07],["2022-12-13",112.85],["2022-12-14",111.45],["2022-12-15",108.51],["2022-12-16",105.95],["2022-12-19",103.05],["2022-12-20",103.21],["2022-12-21",115.78],["2022-12-22",116.71],["2022-12-23",116.25],["2022-12-27",117.56],["2022-12-28",114.98],["2022-12-29",117.35],["2022-12-30",117.01]],histnote:'Daily closing prices, Jun 1 to Dec 30, 2022.',name:'Nike (NKE)',start:{date:'Dec 30, 2022',px:117.01},end:{date:'Dec 4, 2026',px:34.74},e:'The chart looked healthy and sales were growing, but margins were already shrinking and inventories were swollen. Over the next four years Nike faced weaker China sales, tariffs and falling profits, and the stock dropped about 70%. A good-looking chart and a famous brand do not protect you when the price already assumes the good news.',srcs:['https://statista.com/statistics/1496632/nike-nke-daily-stock-price','https://www.digrin.com/stocks/detail/NKE/price','https://www.businesswire.com/news/home/20221220005681/en/NIKE-Inc.-Reports-Fiscal-2023-Second-Quarter-Results','https://www.cnbc.com/amp/2022/12/20/nike-nke-q2-earnings-2023.html','https://quartr.com/events/nike-inc-nke-q4-2022_QZYTOp9','https://fool.com/investing/2026/12/06/should-you-avoid-nike-stock-even-down-80-from-its-peak']}
 ]};
 /*TIME_END*/
+/*TILES_START*/
+const TILES={id:'2026-12-16',stock:'MSFT',names:['Microsoft','Microsoft Corporation','MSFT'],tiles:[
+{k:'Founded',f:'Founded on April 4, 1975, in Albuquerque, New Mexico.',src:'https://www.history.com/this-day-in-history/april-4/microsoft-founded'},
+{k:'Founders',f:'Co-founded by a Harvard dropout and his childhood friend, to write software for an early personal computer, the Altair 8800.',src:'https://www.history.com/this-day-in-history/april-4/microsoft-founded'},
+{k:'Headquarters',f:'Headquartered in Redmond, Washington.',src:'https://fortune.com/company-assets/1861/quartr/annual-report-10-k-83e73ff4ec29a490befb68812eb1b111-2026-07-29-20-09-47.pdf'},
+{k:'Going public',f:'Went public in March 1986 at $21 a share, raising $61 million.',src:'https://www.history.com/this-day-in-history/April-4/microsoft-founded'},
+{k:'CEO',f:'Its CEO since February 4, 2014 is Satya Nadella.',src:'https://news.microsoft.com/source/2014/02/04/microsoft-board-names-satya-nadella-as-ceo/'},
+{k:'Employees',f:'About 223,000 employees on June 30, 2026, its first yearly headcount drop since 2016.',src:'https://aiweekly.co/node/8628'},
+{k:'Revenue',f:'Fiscal 2026 revenue was $331.8 billion, up 18%, the largest one-year increase in its history.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{k:'Profit',f:'Fiscal 2026 operating income was $155.2 billion, up 21%.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{k:'Cloud business',f:'Its cloud business brought in $214.4 billion in fiscal 2026, up 27%.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{k:'Cloud platform',f:'Its flagship cloud platform grew 41% and passed $100 billion in yearly revenue for the first time.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{k:'AI assistant',f:'Its AI assistant for office software passed 30 million paid seats in fiscal 2026.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{k:'Products',f:'Its best-selling products include a PC operating system, an office software suite and the Xbox game consoles.',src:'https://Www.Wikipedia.org/wiki/History_of_Microsoft'}
+]};
+/*TILES_END*/
 /*DAILY_START*/
 const DAILY={id:'2026-12-16',theme:'Who is really biggest? Revenue edition',q:[
 {t:'multi',q:'Pick the FIVE of these nine companies that rank in the top 10 of the 2026 Fortune Global 500 by revenue.',items:['Amazon','Walmart','UnitedHealth Group','Apple','Alphabet','Microsoft','Nvidia','Meta','Tesla'],pick:5,ans:[0,1,2,3,4],e:'The top 10 is Amazon, Walmart, State Grid, UnitedHealth, Saudi Aramco, Apple, McKesson, Alphabet, CVS Health and China National Petroleum. Microsoft is 18th, Nvidia 28th, Meta 30th and Tesla 116th. Amazon passed Walmart for No. 1 this year.',src:'https://fortune.com/ranking/global500/2026/explore/'},
@@ -289,7 +315,7 @@ const BADGES=[
 function touch(){const t=T();if(G.last===t)return;G.streak=(G.last&&G.last>=prevWD())?(G.streak||0)+1:1;G.last=t}
 function award(){touch();BADGES.forEach(b=>{if(!G.badges[b.id]&&b.t()){G.badges[b.id]=1;toast('Badge unlocked: '+b.n)}});save();hud();badges()}
 function hud(){tick();$('#hud').innerHTML=`<div><strong>${G.streak||0}</strong> day streak</div>`}
-function tick(){const it=STOCKS.map(s=>`${s.id} $${s.px} <b>${s.pxDate}</b>`).concat(['STREAK <b>'+(G.streak||0)+'</b>']),l=it.join('  \u25C6  ')+'  \u25C6  ';$('#tick').innerHTML=l+l}
+function tick(){const it=(tDone()?STOCKS.map(s=>`${s.id} $${s.px} <b>${s.pxDate}</b>`):['MYSTERY STOCK <b>???</b>']).concat(['STREAK <b>'+(G.streak||0)+'</b>']),l=it.join('  \u25C6  ')+'  \u25C6  ';$('#tick').innerHTML=l+l}
 function badges(){$('#badges').innerHTML=BADGES.map(b=>`<div class="bd ${G.badges[b.id]?'':'off'}"><b>${b.n}</b>${b.d}</div>`).join('')}
 
 function ladder(L){const w=640,h=300,pad=24,mn=Math.min(...L.map(x=>x.v))-20,mx=Math.max(...L.map(x=>x.v))+20;
@@ -494,8 +520,10 @@ el.innerHTML=`<div class="card"><h2>Your scorecard</h2><div class="stats"><div><
 <h3 style="margin-top:14px">${last.length>1?'Last '+last.length+' games':'Your first game'}</h3><div class="bars">${[...pad(last.length),...last].map(g=>g?`<div class="${cls(g.tot,g.mx)}${g.key===gid?' today':''}" style="height:${Math.max(4,Math.round(g.tot/g.mx*100))}%" title="${fmtD(g.id)}: ${g.tot}/${g.mx}"></div>`:'<div style="background:none"></div>').join('')}</div><div class="blab">${[...pad(last.length),...last].map(g=>`<span>${g?g.id.slice(5).replace('-','/'):''}</span>`).join('')}</div>
 ${(fm.length>1&&L.length>=3)?`<p class="note" style="margin-top:10px">Strongest format: <strong>${GT[fm[0].t]||fm[0].t}</strong> (${fm[0].p}%). Weakest: <strong>${GT[fm[fm.length-1].t]||fm[fm.length-1].t}</strong> (${fm[fm.length-1].p}%).</p>`:''}</div>
 <div class="card hof"><h2>Your leaderboard: best days</h2><ul>${best.slice(0,5).map((g,i)=>`<li><span class="md">${medals[i]}</span><strong>${g.tot}/${g.mx}</strong> <span class="note">${fmtD(g.id)} \u00B7 ${g.r.map(r=>emo(r.s,r.m||100)).join('')}</span></li>`).join('')}</ul><div class="note">Beat your own record, then challenge friends by sharing your result.</div></div>`}
-const TABDESC={game:'Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.',time:'One trip back in time every weekday. Study a real company\'s chart, technical signals and fundamentals as of a past date, choose Buy and hold, Skip it or Short it, then see how it really played out. A game of hindsight, not advice.',stock:'One stock a day, explained: what the business does, the key numbers, what the chart is saying, then a quick quiz and a prediction. Training tools are at the bottom. For learning, not for telling you what to buy.'};
-function mainTabs(){const pick=p=>{$('#hsub').textContent=TABDESC[p];['game','time','stock'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
+const TABDESC={stockgame:'Mystery stock! Flip tiles to reveal facts about today\'s company and guess it with as few flips as you can. Solve it or give up to unlock the full breakdown.',game:'Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.',time:'One trip back in time every weekday. Study a real company\'s chart, technical signals and fundamentals as of a past date, choose Buy and hold, Skip it or Short it, then see how it really played out. A game of hindsight, not advice.',stock:'One stock a day, explained: what the business does, the key numbers, what the chart is saying, then a quick quiz and a prediction. Training tools are at the bottom. For learning, not for telling you what to buy.'};
+let curTab='game';
+function updSub(){$('#hsub').textContent=(curTab==='stock'&&tOn()&&!tSt().st)?TABDESC.stockgame:TABDESC[curTab]}
+function mainTabs(){const pick=p=>{curTab=p;updSub();['game','time','stock'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
 document.querySelectorAll('.mt').forEach(b=>b.onclick=()=>pick(b.dataset.p));let h=(location.hash||'').slice(1);if(h==='train')h='stock';pick(['game','time','stock'].includes(h)?h:'game')}
 
 function tmKey(q){return q.name+'|'+q.start.date+'|'+q.end.date}
@@ -519,6 +547,31 @@ if(r){h+=fbInvest(q,r,'')+`<details class="card"><summary><h2>What you were show
 else{h+=`<div class="card" data-ti="${i}"><div class="qtag">Today's scenario \u00B7 100 pts</div><div class="qq">${esc(q.q)}</div><div class="note">${esc(q.ctx||'')}</div>${tmInfo(q)}<h3 style="margin-top:14px">Your call</h3>`+['Buy and hold','Skip it','Short it (bet on a fall)'].map((o,j)=>`<button class="opt" data-ti="${i}" data-oi="${j}">${o}</button>`).join('')+`<div class="note" style="margin-top:6px">Hindsight game, not advice. Past results do not predict the future.</div></div>`}});
 el.innerHTML=h;
 el.querySelectorAll('button.opt[data-ti]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);G.tm[tmKey(q)]={s,x};award();save();tmView();hud()})}
+const TILE_GAME=true,TILE_COST=6,TILE_WRONG=5;
+function tOn(){return TILE_GAME&&typeof TILES!=='undefined'&&TILES.tiles&&TILES.tiles.length>=6&&STOCKS[0]&&TILES.stock===STOCKS[0].id}
+function tKey(){return TILES.id+':'+TILES.stock}
+function tSt(){G.tl=G.tl||{};return G.tl[tKey()]||(G.tl[tKey()]={f:[],w:0,st:null,s:0})}
+function tDone(){return !tOn()||!!tSt().st}
+function tScore(st){return Math.max(0,100-TILE_COST*st.f.length-TILE_WRONG*st.w)}
+function tNorm(s){return String(s).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['inc','corp','corporation','company','co','ltd','plc','holdings','the','group'].includes(w)).join('')}
+function tMask(t){let o=String(t);TILES.names.forEach(n=>{if(n.length>2)o=o.replace(new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'\u2588\u2588\u2588\u2588\u2588')});return o}
+let tMsg='',tSure=false,tSureT=0;
+function tileView(){const el=$('#tile'),body=$('#sbody');if(!el||!body)return;
+if(!tOn()){el.innerHTML='';body.hidden=false;updSub();tick();return}
+const st=tSt(),done=!!st.st,left=tScore(st);body.hidden=!done;
+if(!done){el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 flip tiles, guess the company</div><div class="row" style="align-items:center;gap:14px"><div><div class="note">Points left</div><div class="pts">${left}</div></div><div class="note" style="flex:1">Each tile you flip costs ${TILE_COST} points. A wrong guess costs ${TILE_WRONG}. Solve it to unlock today's full stock breakdown.</div></div>
+<div class="tg">${TILES.tiles.map((t,i)=>st.f.includes(i)?`<div class="tl fl"><small>${esc(t.k)}</small>${esc(tMask(t.f))}</div>`:`<button class="tl" data-ti="${i}">${esc(t.k)}</button>`).join('')}</div>
+<div class="row" style="gap:8px"><input id="tgin" type="text" placeholder="Type the company name or ticker" autocomplete="off" style="flex:1"><button class="go" id="tgbtn">Guess</button></div>
+<div class="note" id="tgmsg" style="margin-top:6px">${esc(tMsg)}</div>
+<div style="margin-top:10px"><button class="flag" id="tgup">${tSure?'Tap again to give up':'\u{1F6A9} Give up'}</button></div></div>`;
+el.querySelectorAll('button.tl').forEach(b=>b.onclick=()=>{tMsg='';tSure=false;st.f.push(+b.dataset.ti);save();tileView()});
+const go=()=>{const v=tNorm($('#tgin').value);if(!v)return;tSure=false;if(TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();award();tileView();window.scrollTo(0,0)}else{st.w++;save();tMsg='Not it. -'+TILE_WRONG+' points. Flip another tile or try again.';tileView();const i=$('#tgin');if(i)i.focus()}};
+$('#tgbtn').onclick=go;$('#tgin').onkeydown=e=>{if(e.key==='Enter')go()};
+$('#tgup').onclick=()=>{if(!tSure){tSure=true;clearTimeout(tSureT);tSureT=setTimeout(()=>{tSure=false;if(!tDone())tileView()},4000);tileView();return}st.st='gave';st.s=0;tSure=false;save();award();tileView();window.scrollTo(0,0)}}
+else{const nm=TILES.names[0],won=st.st==='won';
+el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 ${won?'solved':'revealed'}</div><div class="qq">${won?'You got it! ':'The mystery company was '}${esc(nm)}${won?'.':'.'}</div><p>${won?`Score: <strong>${st.s}</strong> / 100 (${st.f.length} tile${st.f.length===1?'':'s'} flipped${st.w?', '+st.w+' wrong guess'+(st.w===1?'':'es'):''}).`:'Better luck tomorrow. Here is the full breakdown below.'}</p>
+<details><summary>All ${TILES.tiles.length} facts</summary>${TILES.tiles.map((t,i)=>`<div class="exp"><strong>${esc(t.k)}${st.f.includes(i)?' (flipped)':''}:</strong> ${esc(t.f)} ${t.src&&/^https:\/\//.test(t.src)?`<a href="${esc(t.src)}" target="_blank" rel="noopener" style="color:var(--acc)">source</a>`:''}</div>`).join('')}</details></div>`}
+updSub();tick()}
 function lab(){const p=+$('#lp').value,a=+$('#l50').value,b=+$('#l200').value,r=+$('#lr').value;const o=[];
 if(p>a&&p>b)o.push('Price is above both averages: <strong class="good">uptrend structure</strong>.');else if(p<a&&p<b)o.push('Price is below both averages: <strong class="bad">downtrend structure</strong>.');else o.push('Price is between the two averages: <strong class="warn">mixed or transitioning</strong>.');
 o.push(a>b?'50-day is above the 200-day (golden-cross territory): longer-term momentum is positive.':'50-day is below the 200-day (death-cross territory): longer-term momentum is weak.');
@@ -543,7 +596,7 @@ st.textContent=(miss.length===4?'Could not find numbers for '+qv+'. Try the tick
 btn.disabled=false}
 $('#sbtn').onclick=fill;$('#sq').addEventListener('keydown',e=>{if(e.key==='Enter')fill()});
 ['#lp','#l50','#l200','#lr'].forEach(i=>$(i).addEventListener('input',lab));
-lab();mainTabs();hud();badges();render();gymCard();pastCard();resolveAll();pastCard();render();lingo();gameView();scoreCard();tmView();
+lab();mainTabs();hud();badges();render();gymCard();pastCard();resolveAll();pastCard();render();lingo();gameView();scoreCard();tmView();tileView();
 </script>
 </body>
 </html>
