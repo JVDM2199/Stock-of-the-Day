@@ -241,6 +241,7 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .mycall small{display:block;font:.55rem/1.6 "Press Start 2P","Courier New",monospace;color:var(--mute);text-transform:uppercase}.mycall b{display:block;font:1.1rem/1.4 "Press Start 2P","Courier New",monospace;color:var(--c);text-transform:uppercase}
 .mycall.pop{animation:mcp .5s cubic-bezier(.2,.9,.3,1.3)}@keyframes mcp{from{transform:scale(.85);box-shadow:0 0 40px var(--c)}}
 @media(prefers-reduced-motion:reduce){.mycall.pop{animation:none}}
+#bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .tres.in{animation:resin .45s ease-out both}@keyframes resin{from{transform:scale(.94);box-shadow:0 0 50px var(--good)}}
 .tres{flex-wrap:wrap}.tpct{flex:1 0 100%;border-top:2px dashed var(--line);padding-top:10px}.tpct:empty{display:none}
 .tpct b{font-size:1.05rem;color:var(--warn)}.tpct .trk{position:relative;height:10px;margin-top:8px;border:2px solid var(--line);background:var(--bg)}
@@ -290,6 +291,7 @@ button.opt.no:disabled{--c:var(--bad)}
 </style>
 </head>
 <body>
+<canvas id="bgfx" aria-hidden="true"></canvas>
 <div class="wrap">
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div><div id="acct"></div></div>
@@ -806,5 +808,36 @@ $('#sbtn').onclick=fill;$('#sq').addEventListener('keydown',e=>{if(e.key==='Ente
 lab();mainTabs();hud();badges();render();gymCard();pastCard();resolveAll();pastCard();render();lingo();gameView();scoreCard();tmView();tileView();
 </script>
 <script type="module" src="account.js?v=3"></script>
+<script>
+/* Background: faint candlestick charts and price lines drifting slowly left, a few dollar signs falling.
+   Decoration only: it sits behind everything, pauses when the tab is hidden, and holds still for reduced motion. */
+(function(){const cv=document.getElementById('bgfx');if(!cv||!cv.getContext)return;const x=cv.getContext('2d');
+const css=getComputedStyle(document.documentElement),C=n=>css.getPropertyValue(n).trim()||'#888';
+const G=C('--good'),B=C('--bad'),A=C('--acc'),W=C('--warn');
+let w=0,h=0,dpr=1,bands=[],coins=[],last=0,raf=0;const still=matchMedia('(prefers-reduced-motion:reduce)');
+function rnd(a,b){return a+Math.random()*(b-a)}
+function makeBand(y,hh,speed,step,alpha,kind){let p=rnd(.35,.65),dr=rnd(-.004,.004);const n=Math.ceil(w/step)+4,pts=[];
+ for(let i=0;i<n;i++)pts.push(next());
+ function next(){if(Math.random()<.06)dr=rnd(-.006,.006);const o=p;p=Math.min(.92,Math.max(.08,p+dr+rnd(-.035,.035)));return{o,c:p,hi:Math.max(o,p)+rnd(0,.05),lo:Math.min(o,p)-rnd(0,.05)}}
+ return{y,hh,speed,step,alpha,kind,pts,off:0,next}}
+function setup(){dpr=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+ bands=[makeBand(h*.06,h*.26,9,14,.11,'candle'),makeBand(h*.38,h*.24,5,10,.09,'line'),makeBand(h*.68,h*.26,12,16,.10,'candle')];
+ coins=Array.from({length:Math.max(4,Math.round(w/180))},()=>({x:rnd(0,w),y:rnd(-h,h),v:rnd(10,22),s:rnd(12,20),r:rnd(0,6)}))}
+function draw(dt){x.clearRect(0,0,w,h);
+ bands.forEach(b=>{b.off+=b.speed*dt;while(b.off>=b.step){b.off-=b.step;b.pts.shift();b.pts.push(b.next())}
+  const Y=v=>b.y+b.hh*(1-v);x.globalAlpha=b.alpha;
+  if(b.kind==='line'){x.strokeStyle=A;x.lineWidth=2;x.beginPath();b.pts.forEach((q,i)=>{const px=i*b.step-b.off;i?x.lineTo(px,Y(q.c)):x.moveTo(px,Y(q.c))});x.stroke();
+   x.globalAlpha=b.alpha*.35;x.strokeStyle=W;x.beginPath();let m=b.pts[0].c;b.pts.forEach((q,i)=>{m+=(q.c-m)*.12;const px=i*b.step-b.off;i?x.lineTo(px,Y(m)):x.moveTo(px,Y(m))});x.stroke()}
+  else b.pts.forEach((q,i)=>{const px=i*b.step-b.off+b.step/2,col=q.c>=q.o?G:B;x.strokeStyle=x.fillStyle=col;x.lineWidth=1;
+   x.beginPath();x.moveTo(px,Y(q.hi));x.lineTo(px,Y(q.lo));x.stroke();const t=Y(Math.max(q.o,q.c)),bt=Y(Math.min(q.o,q.c));x.fillRect(px-b.step*.3,t,b.step*.6,Math.max(1.5,bt-t))})});
+ x.globalAlpha=.07;x.fillStyle=G;x.textAlign='center';
+ coins.forEach(c=>{c.y+=c.v*dt;c.r+=dt*.6;if(c.y>h+30){c.y=-30;c.x=rnd(0,w)}x.save();x.translate(c.x,c.y);x.rotate(Math.sin(c.r)*.4);x.font='700 '+c.s+'px "IBM Plex Mono",monospace';x.fillText('$',0,0);x.restore()});
+ x.globalAlpha=1}
+function loop(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;draw(dt);raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);if(still.matches||document.hidden){draw(0);return}last=performance.now();raf=requestAnimationFrame(loop)}
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(innerWidth-w)>40||Math.abs(innerHeight-h)>140){setup();start()}},200)});
+document.addEventListener('visibilitychange',start);still.addEventListener&&still.addEventListener('change',start);
+setup();start()})();
+</script>
 </body>
 </html>
