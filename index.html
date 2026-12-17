@@ -236,6 +236,11 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .tmo.bad .in{position:absolute;inset:0;animation:shk .38s linear .72s}@keyframes shk{20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
 .tmo.bad .bn{transform-origin:0 0;animation:stmp .35s cubic-bezier(.2,.8,.3,1.1) .75s both,hng 1s cubic-bezier(.3,0,.3,1) 1.35s forwards}
 @keyframes hng{0%{transform:translateY(-50%) rotate(-3deg)}35%{transform:translateY(-50%) rotate(17deg)}60%{transform:translateY(-50%) rotate(7deg)}80%{transform:translateY(-50%) rotate(13deg)}100%{transform:translateY(-50%) rotate(11deg)}}
+.mycall{--c:var(--good);display:flex;align-items:center;gap:14px;margin:12px 0 8px;padding:12px 16px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));box-shadow:0 0 16px color-mix(in srgb,var(--c) 40%,transparent),4px 4px 0 var(--sh)}
+.mycall.dn{--c:var(--bad)}.mycall .ar{font-size:2rem;line-height:1;color:var(--c)}
+.mycall small{display:block;font:.55rem/1.6 "Press Start 2P","Courier New",monospace;color:var(--mute);text-transform:uppercase}.mycall b{display:block;font:1.1rem/1.4 "Press Start 2P","Courier New",monospace;color:var(--c);text-transform:uppercase}
+.mycall.pop{animation:mcp .5s cubic-bezier(.2,.9,.3,1.3)}@keyframes mcp{from{transform:scale(.85);box-shadow:0 0 40px var(--c)}}
+@media(prefers-reduced-motion:reduce){.mycall.pop{animation:none}}
 .tres.in{animation:resin .45s ease-out both}@keyframes resin{from{transform:scale(.94);box-shadow:0 0 50px var(--good)}}
 .tres{flex-wrap:wrap}.tpct{flex:1 0 100%;border-top:2px dashed var(--line);padding-top:10px}.tpct:empty{display:none}
 .tpct b{font-size:1.05rem;color:var(--warn)}.tpct .trk{position:relative;height:10px;margin-top:8px;border:2px solid var(--line);background:var(--bg)}
@@ -461,7 +466,7 @@ function tabs(){$('#tabs').hidden=STOCKS.length<2;$('#tabs').innerHTML=STOCKS.ma
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()})}
 function canPredict(s){const t=T();return t<s.target||(t===s.target&&new Date().getHours()<9)}
 function render(){tabs();const s=STOCKS[cur],sel=store[s.id]||'',pk=s.id+'|'+s.target,pr=G.preds[pk],rk=s.id+'|'+s.asof;
-const predHtml=pr?`<p><strong>You called: ${pr.dir==='up'?'Higher':'Lower'}.</strong> Locked in. ${pr.done?(pr.ok?'<span class="good">You got it right.</span>':'<span class="bad">Not this time.</span>'):'Come back after the '+fmtD(s.target)+' close; the result appears in Past picks once the daily refresh records it.'}</p>`:
+const predHtml=pr?`<div class="mycall ${pr.dir==='up'?'up':'dn'}${predNew?' pop':''}"><span class="ar" aria-hidden="true">${pr.dir==='up'?'\u25B2':'\u25BC'}</span><div><small>Your call \u00B7 locked in</small><b>${pr.dir==='up'?'Higher':'Lower'}</b></div></div><p class="note">${pr.done?(pr.ok?'<span class="good">You got it right.</span>':'<span class="bad">Not this time.</span>'):'Come back after the '+fmtD(s.target)+' close; the result appears in Past picks once the daily refresh records it.'}</p>`:
 canPredict(s)?`<div class="read"><button data-d="up">Higher</button><button data-d="down">Lower</button></div>`:'<p class="note">The prediction window for this pick has closed.</p>';
 $('#view').innerHTML=`
 <div class="card"><div class="sub">${s.tag} · data as of ${s.asof}</div><h2 style="font-size:1.3rem">${s.name}</h2><div class="price">${s.price}</div><div class="note">${s.pricenote}</div>
@@ -475,7 +480,7 @@ $('#view').innerHTML=`
 <div class="card"><h2>6. Predict the move</h2><p>Will ${s.id} close <strong>above $${s.px}</strong> (the ${s.pxDate} price) on <strong>${fmtD(s.target)}</strong>?</p>${predHtml}<div class="note">Record so far: ${G.pc} right out of ${G.pt} scored. Results are checked by the daily refresh, so they appear a day or so after the target date.</div></div>`;
 quizView(s,rk);
 document.querySelectorAll('#view .rng[data-r]').forEach(b=>b.onclick=()=>{HR[s.id]=b.dataset.r;render()});
-document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(G.preds[pk])return;G.preds[pk]={dir:b.dataset.d,px:s.px,tgt:s.target};save();award();render()});}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(G.preds[pk])return;G.preds[pk]={dir:b.dataset.d,px:s.px,tgt:s.target};save();predNew=true;award();render();predNew=false;const m=document.querySelector('.mycall.pop');if(m)m.addEventListener('animationend',()=>m.classList.remove('pop'),{once:true})});}
 
 let QZ={k:'',i:0},qzT=0;
 function quizView(s,rk,slide){const el=$('#quiz');if(!el)return;clearTimeout(qzT);const n=s.quiz.length,done=j=>G.answered[rk+'|'+j];
@@ -757,6 +762,7 @@ g.scrollIntoView({block:'center'});card.classList.add('win');
 const o=document.createElement('div');o.className='wino';o.style.setProperty('--y',g.offsetTop+g.offsetHeight/2+'px');const R=(a,b)=>a+Math.random()*(b-a),K=['var(--good)','var(--warn)','var(--acc)','var(--ink)'];
 o.innerHTML=Array.from({length:34},(_,i)=>`<i style="--x:${R(35,65).toFixed(0)}%;--s:${R(6,13).toFixed(0)}px;--k:${K[i%4]};--dx:${R(-230,230).toFixed(0)}px;--dy:${R(-260,230).toFixed(0)}px;--r:${R(-540,540).toFixed(0)}deg"></i>`).join('')+`<div class="bn" role="status"><small>Solved!</small><b>${esc(TILES.names[0])}</b><div class="sc">+${score}</div></div>`;
 card.appendChild(o);let over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);done()},t=setTimeout(end,3000);setTimeout(()=>o.onclick=end,400)}
+let predNew=false;
 function tileView(){const el=$('#tile'),body=$('#sbody'),tf=$('#tfacts');if(tf)tf.innerHTML='';if(!el||!body)return;
 if(!tOn()){el.innerHTML='';body.hidden=false;updSub();tick();return}
 const st=tSt(),done=!!st.st,left=tScore(st);body.hidden=!done;
@@ -766,7 +772,7 @@ ${tBoard(st)}
 <div class="sr" id="tgmsg" role="status">${esc(tMsg)}</div>
 <div style="margin-top:10px"><button class="flag" id="tgup">${tSure?'Tap again to give up':'\u{1F6A9} Give up'}</button></div></div>`;
 el.querySelectorAll('button.tl').forEach(b=>b.onclick=()=>{const i=+b.dataset.ti;if(st.f.includes(i))return;const was=tScore(st);tMsg='';tSure=false;st.f.push(i);save();b.querySelector('.fb').textContent=tMask(TILES.tiles[i].f);tFit(b);b.getBoundingClientRect();b.classList.add('flip');b.setAttribute('aria-label','Flipped tile');b.disabled=true;tLoss(b,was,tScore(st));const m=$('#tgmsg');if(m)m.textContent='';const gi=$('#tgin');if(gi)gi.classList.remove('bad');const u=$('#tgup');if(u)u.textContent='\u{1F6A9} Give up'});
-const go=()=>{const iv=$('#tgin'),v=tNorm(iv.value);if(!v)return;tSure=false;if((iv.dataset.tk&&iv.dataset.tk===TILES.stock)||TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();winShow(st.s,()=>{award();tileView();const c=$('#tile .tres');if(c)c.classList.add('in');window.scrollTo(0,0)})}else{const was=tScore(st),said=iv.value.trim().slice(0,40);st.w++;save();const now=tScore(st);tMsg='Not '+said+'. '+(was>now?`You lose ${was-now} points and have ${now} left.`:`You are already at the ${TILE_MIN}-point minimum, so no points lost.`);tileView();const i=$('#tgin');if(i){i.focus();i.classList.add('bad');const w=i.closest('.row')||i;w.classList.add('gwrong');tLoss(i,was,now);setTimeout(()=>{i.classList.remove('bad');tMsg=''},2700)}}};
+const go=()=>{const iv=$('#tgin'),v=tNorm(iv.value);if(!v)return;tSure=false;if((iv.dataset.tk&&iv.dataset.tk===TILES.stock)||TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();winShow(st.s,()=>{award();tileView();const c=$('#tile .tres');if(c){c.classList.add('in');c.addEventListener('animationend',()=>c.classList.remove('in'),{once:true})}window.scrollTo(0,0)})}else{const was=tScore(st),said=iv.value.trim().slice(0,40);st.w++;save();const now=tScore(st);tMsg='Not '+said+'. '+(was>now?`You lose ${was-now} points and have ${now} left.`:`You are already at the ${TILE_MIN}-point minimum, so no points lost.`);tileView();const i=$('#tgin');if(i){i.focus();i.classList.add('bad');const w=i.closest('.row')||i;w.classList.add('gwrong');tLoss(i,was,now);setTimeout(()=>{i.classList.remove('bad');tMsg=''},2700)}}};
 $('#tgbtn').onclick=go;tSug($('#tgin'),$('#tgsug'),go);
 $('#tgup').onclick=()=>{if(!tSure){tSure=true;clearTimeout(tSureT);tSureT=setTimeout(()=>{tSure=false;if(!tDone())tileView()},4000);tileView();return}st.st='gave';st.s=0;tSure=false;save();award();tileView();window.scrollTo(0,0)}}
 else{const nm=TILES.names[0],won=st.st==='won',sc=won?st.s:0,tone=!won?'bad':sc>=70?'good':sc>=40?'warn':'bad',word=!won?'GAVE UP':sc>=90?'LEGEND':sc>=70?'GREAT':sc>=40?'NICE':'PHEW';
