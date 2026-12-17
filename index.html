@@ -35,7 +35,6 @@ h3{font-size:.95rem;margin:0}
 .tab:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sh)}
 .tab[aria-selected=true]{background:var(--acc);color:var(--onacc);border-color:var(--ink)}
 .card{background:var(--card);border:3px solid var(--line);padding:16px;margin:16px 0;box-shadow:5px 5px 0 var(--sh);position:relative}
-.card::after{content:"";position:absolute;left:-3px;top:-3px;width:10px;height:10px;background:var(--acc)}
 details.card{border-top:3px solid var(--line);padding:16px}
 details.card>summary{list-style:none;cursor:pointer}
 details.card>summary::-webkit-details-marker{display:none}
@@ -199,6 +198,17 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .pill.mute{color:var(--mute)}
 .qslide{animation:qs .35s ease-out}
 @keyframes qs{from{opacity:0;transform:translateX(40px)}}
+/* mystery stock: what each column costs, and points visibly coming off */
+.th{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.th .ct{--c:var(--acc);font:700 .95rem/1 "IBM Plex Mono",monospace;color:var(--c);border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg));padding:4px 7px;white-space:nowrap}
+.th .ct.hi{--c:var(--bad)}.th .ct.md{--c:var(--warn)}
+.lossf{position:absolute;z-index:12;pointer-events:none;transform:translate(-50%,-50%);font:700 2rem/1 "IBM Plex Mono",monospace;color:#fff;background:var(--bad);border:3px solid var(--ink);padding:6px 10px;box-shadow:0 0 22px var(--bad);animation:lsf 1.25s ease-out both}
+@keyframes lsf{0%{transform:translate(-50%,-20%) scale(.4);opacity:0}16%{transform:translate(-50%,-55%) scale(1.2);opacity:1}28%{transform:translate(-50%,-50%) scale(1)}65%{transform:translate(-50%,-80%);opacity:1}100%{transform:translate(-50%,-170%);opacity:0}}
+.pts.hit{animation:pth .6s ease-out}@keyframes pth{0%,60%{color:var(--bad);text-shadow:0 0 18px var(--bad)}15%{transform:translateX(-5px) scale(1.15)}30%{transform:translateX(5px) scale(1.15)}45%{transform:translateX(-3px)}}
+.pts{display:inline-block;min-width:3ch}
+.gwrong{animation:gwr .5s linear}@keyframes gwr{15%,75%{transform:translateX(-9px)}30%,90%{transform:translateX(9px)}45%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
+#tgin.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,var(--bg));box-shadow:0 0 18px color-mix(in srgb,var(--bad) 60%,transparent)}
+#tgmsg.bad{color:var(--ink);font-size:1rem;line-height:1.4;font-weight:600;margin-top:10px!important;padding:10px 12px;border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--card))}
 /* mystery stock solved: green wave, then the name stamps in */
 .win .tl{position:relative;pointer-events:none}.win>*:not(.tg):not(.wino){transition:opacity .25s;opacity:.25;pointer-events:none}
 .win .tl::after{content:"";position:absolute;inset:0;z-index:2;background:color-mix(in srgb,var(--good) 34%,var(--card));border:3px solid color-mix(in srgb,var(--good) 70%,var(--card));box-shadow:0 0 14px color-mix(in srgb,var(--good) 35%,transparent);animation:wvin .42s cubic-bezier(.2,.9,.3,1.3) both,wvfl .55s ease-in-out 2;animation-delay:calc(var(--w)*75ms),1.15s}
@@ -695,12 +705,16 @@ el.querySelectorAll('.stk').forEach(b=>b.onclick=()=>{tmStake=+b.dataset.f;tmVie
 el.querySelectorAll('.cl').forEach(b=>b.onclick=()=>{if(!ready){const c=$('#cbonus');toast(c?'Collect your $1,000 first':'Your balance is $0 today');if(c){c.classList.remove('nudge');c.getBoundingClientRect();c.classList.add('nudge')}return}const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);let rec={s,x};
 if(bk.claim===T()&&bk.bal>0){const stake=Math.max(1,Math.floor(bk.bal*tmStake)),ret=q.end.px/q.start.px-1;let pl=x===0?stake*ret:x===2?Math.max(-stake,-stake*ret):0;pl=Math.round(pl);bk.bal=Math.max(0,bk.bal+pl);rec={s,x,stake,pl,bal:bk.bal};bk.log.push({d:T(),name:q.name,call:['Buy and hold','Skip it','Short it'][x],stake,pl,bal:bk.bal});if(bk.log.length>60)bk.log=bk.log.slice(-60)}
 G.tm[tmKey(q)]=rec;save();tmShow(q,rec,()=>{award();save();tmView();hud();$('#tm').scrollIntoView({block:'start'})})})}
-const TILE_GAME=true,TILE_COST=8,TILE_WRONG=4,TILE_MIN=10;
+const TILE_GAME=true,TILE_WRONG=4,TILE_MIN=10;
+/* flipping costs more in the columns that give the most away; anything not listed costs 8 */
+const TILE_COSTS=[[15,/product|brand|menu|service|store|app|device|game|show|customer|rival/i],[8,/origin|histor|milestone|founding|roots/i],[6,/people|leader|team|place/i],[5,/financ|number|money|stock|dividend|market/i]];
+function tCat(c){const m=TILE_COSTS.find(x=>x[1].test(c||''));return m?m[0]:8}
+function tCost(i){return tCat((TILES.tiles[i]||{}).c)}
 function tOn(){return TILE_GAME&&typeof TILES!=='undefined'&&TILES.tiles&&TILES.tiles.length>=6&&STOCKS[0]&&TILES.stock===STOCKS[0].id}
 function tKey(){return TILES.id+':'+TILES.stock}
 function tSt(){G.tl=G.tl||{};return G.tl[tKey()]||(G.tl[tKey()]={f:[],w:0,st:null,s:0})}
 function tDone(){return !tOn()||!!tSt().st}
-function tScore(st){return Math.max(TILE_MIN,100-TILE_COST*st.f.length-TILE_WRONG*st.w)}
+function tScore(st){return Math.max(TILE_MIN,100-st.f.reduce((a,i)=>a+tCost(i),0)-TILE_WRONG*st.w)}
 function tNorm(s){return String(s).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['inc','corp','corporation','company','co','ltd','plc','holdings','the','group'].includes(w)).join('')}
 function tMask(t){let o=String(t);TILES.names.forEach(n=>{if(n.length>2)o=o.replace(new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'\u2588\u2588\u2588\u2588\u2588')});return o}
 /* guess suggestions: S&P 500 names and tickers, plus every stock this site has featured */
@@ -724,12 +738,17 @@ box.querySelectorAll('.sg').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.on
 inp.oninput=()=>{inp.dataset.tk='';upd()};
 inp.onkeydown=e=>{if(e.key==='ArrowDown'&&cur.length){e.preventDefault();hi=(hi+1)%cur.length;paint()}else if(e.key==='ArrowUp'&&cur.length){e.preventDefault();hi=(hi<=0?cur.length:hi)-1;paint()}else if(e.key==='Enter'){if(hi>=0){e.preventDefault();pick(hi)}else go()}else if(e.key==='Escape')hide()};
 inp.onblur=()=>setTimeout(hide,150)}
-let tMsg='',tSure=false,tSureT=0;
+let tMsg='',tSure=false,tSureT=0,tRoll=0;
+/* points coming off: a red tag pops where you tapped and the total counts down */
+function tLoss(at,was,now){const pt=$('#tile .pts');if(!pt)return;clearInterval(tRoll);if(was<=now||matchMedia('(prefers-reduced-motion:reduce)').matches){pt.textContent=now;return}
+let v=was;pt.textContent=v;tRoll=setInterval(()=>{v--;pt.textContent=Math.max(v,now);if(v<=now)clearInterval(tRoll)},Math.max(25,450/(was-now)));
+pt.classList.remove('hit');pt.getBoundingClientRect();pt.classList.add('hit');
+const b=at.getBoundingClientRect(),f=document.createElement('div');f.className='lossf';f.setAttribute('aria-hidden','true');f.textContent='-'+(was-now);f.style.left=Math.max(46,Math.min(innerWidth-46,b.left+b.width/2))+scrollX+'px';f.style.top=b.top+b.height/2+scrollY+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1300)}
 function tFit(r){(r||document).querySelectorAll('.tl .fb').forEach(e=>{if(!e.textContent)return;e.style.fontSize='';let s=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollHeight>e.clientHeight+1&&s>7&&n++<20){s-=.5;e.style.fontSize=s+'px'}})}
 function tBoard(st){const cats=[];TILES.tiles.forEach((t,i)=>{let c=cats.find(x=>x.n===(t.c||'Facts'));if(!c)cats.push(c={n:t.c||'Facts',i:[]});c.i.push(i)});const rows=Math.max(...cats.map(c=>c.i.length));
-let g=`<div class="tg" style="--n:${cats.length}">`+cats.map(c=>`<div class="th">${esc(c.n)}</div>`).join('');
+let g=`<div class="tg" style="--n:${cats.length}">`+cats.map(c=>{const k=tCat(c.n);return `<div class="th">${esc(c.n)}<span class="ct ${k>=12?'hi':k>=8?'md':''}" aria-label="each tile costs ${k} points">-${k}</span></div>`}).join('');
 for(let r=0;r<rows;r++)cats.forEach(c=>{const i=c.i[r];if(i===undefined){g+='<div></div>';return}const on=st.f.includes(i);
-g+=`<${on?'div':'button'} class="tl${on?' flip':''}" data-ti="${i}" aria-label="${on?'Flipped tile':'Flip tile'}"><span class="fi"><span class="ff"></span><span class="fb">${on?esc(tMask(TILES.tiles[i].f)):''}</span></span></${on?'div':'button'}>`});
+g+=`<${on?'div':'button'} class="tl${on?' flip':''}" data-ti="${i}" aria-label="${on?'Flipped tile':`Flip ${esc(c.n)} tile for ${tCat(c.n)} points`}"><span class="fi"><span class="ff"></span><span class="fb">${on?esc(tMask(TILES.tiles[i].f)):''}</span></span></${on?'div':'button'}>`});
 return g+'</div>'}
 /* plays once when the mystery is solved; tap to skip. The result is already saved before it starts. */
 function winShow(score,done){const card=$('#tile .card'),g=card&&card.querySelector('.tg');if(!g||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
@@ -742,13 +761,13 @@ card.appendChild(o);let over=false;const end=()=>{if(over)return;over=true;clear
 function tileView(){const el=$('#tile'),body=$('#sbody'),tf=$('#tfacts');if(tf)tf.innerHTML='';if(!el||!body)return;
 if(!tOn()){el.innerHTML='';body.hidden=false;updSub();tick();return}
 const st=tSt(),done=!!st.st,left=tScore(st);body.hidden=!done;
-if(!done){el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 flip tiles, guess the company</div><div class="row" style="align-items:center;gap:14px"><div><div class="note">Points</div><div class="pts">${left}</div></div><div class="note" style="flex:1">Each tile you flip costs ${TILE_COST} points and a wrong guess costs ${TILE_WRONG}. Solve it and you keep at least ${TILE_MIN}. Giving up scores 0.</div></div>
+if(!done){el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 flip tiles, guess the company</div><div class="row" style="align-items:center;gap:14px"><div><div class="note">Points</div><div class="pts">${left}</div></div><div class="note" style="flex:1">Each flip costs the points shown above its column: the bigger the clue, the higher the price. A wrong guess costs ${TILE_WRONG}. Solve it and you keep at least ${TILE_MIN}. Giving up scores 0.</div></div>
 ${tBoard(st)}
 <div class="row" style="gap:8px"><div style="flex:1;position:relative;min-width:0"><input id="tgin" type="text" placeholder="Type a company or ticker" autocomplete="off" autocapitalize="off" spellcheck="false" aria-autocomplete="list" style="width:100%;box-sizing:border-box"><div id="tgsug" class="sug" role="listbox" hidden></div></div><button class="go" id="tgbtn">Guess</button></div>
-<div class="note" id="tgmsg" style="margin-top:6px">${esc(tMsg)}</div>
+<div class="note${tMsg?' bad':''}" id="tgmsg" role="status" style="margin-top:6px">${esc(tMsg)}</div>
 <div style="margin-top:10px"><button class="flag" id="tgup">${tSure?'Tap again to give up':'\u{1F6A9} Give up'}</button></div></div>`;
-el.querySelectorAll('button.tl').forEach(b=>b.onclick=()=>{const i=+b.dataset.ti;if(st.f.includes(i))return;tMsg='';tSure=false;st.f.push(i);save();b.querySelector('.fb').textContent=tMask(TILES.tiles[i].f);tFit(b);b.getBoundingClientRect();b.classList.add('flip');b.setAttribute('aria-label','Flipped tile');b.disabled=true;const pt=$('#tile .pts');if(pt)pt.textContent=tScore(st);const m=$('#tgmsg');if(m)m.textContent='';const u=$('#tgup');if(u)u.textContent='\u{1F6A9} Give up'});
-const go=()=>{const iv=$('#tgin'),v=tNorm(iv.value);if(!v)return;tSure=false;if((iv.dataset.tk&&iv.dataset.tk===TILES.stock)||TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();winShow(st.s,()=>{award();tileView();const c=$('#tile .tres');if(c)c.classList.add('in');window.scrollTo(0,0)})}else{st.w++;save();tMsg='Not it. -'+TILE_WRONG+' points. Flip another tile or try again.';tileView();const i=$('#tgin');if(i)i.focus()}};
+el.querySelectorAll('button.tl').forEach(b=>b.onclick=()=>{const i=+b.dataset.ti;if(st.f.includes(i))return;const was=tScore(st);tMsg='';tSure=false;st.f.push(i);save();b.querySelector('.fb').textContent=tMask(TILES.tiles[i].f);tFit(b);b.getBoundingClientRect();b.classList.add('flip');b.setAttribute('aria-label','Flipped tile');b.disabled=true;tLoss(b,was,tScore(st));const m=$('#tgmsg');if(m){m.textContent='';m.classList.remove('bad')}const gi=$('#tgin');if(gi)gi.classList.remove('bad');const u=$('#tgup');if(u)u.textContent='\u{1F6A9} Give up'});
+const go=()=>{const iv=$('#tgin'),v=tNorm(iv.value);if(!v)return;tSure=false;if((iv.dataset.tk&&iv.dataset.tk===TILES.stock)||TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();winShow(st.s,()=>{award();tileView();const c=$('#tile .tres');if(c)c.classList.add('in');window.scrollTo(0,0)})}else{const was=tScore(st),said=iv.value.trim().slice(0,40);st.w++;save();const now=tScore(st);tMsg='Not '+said+'. '+(was>now?`You lose ${was-now} points and have ${now} left.`:`You are already at the ${TILE_MIN}-point minimum, so no points lost.`);tileView();const i=$('#tgin');if(i){i.focus();i.classList.add('bad');const w=i.closest('.row')||i;w.classList.add('gwrong');tLoss(i,was,now);i.addEventListener('input',()=>i.classList.remove('bad'),{once:true})}}};
 $('#tgbtn').onclick=go;tSug($('#tgin'),$('#tgsug'),go);
 $('#tgup').onclick=()=>{if(!tSure){tSure=true;clearTimeout(tSureT);tSureT=setTimeout(()=>{tSure=false;if(!tDone())tileView()},4000);tileView();return}st.st='gave';st.s=0;tSure=false;save();award();tileView();window.scrollTo(0,0)}}
 else{const nm=TILES.names[0],won=st.st==='won',sc=won?st.s:0,tone=!won?'bad':sc>=70?'good':sc>=40?'warn':'bad',word=!won?'GAVE UP':sc>=90?'LEGEND':sc>=70?'GREAT':sc>=40?'NICE':'PHEW';
