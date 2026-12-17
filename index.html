@@ -242,11 +242,11 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .mycall.pop{animation:mcp .5s cubic-bezier(.2,.9,.3,1.3)}@keyframes mcp{from{transform:scale(.85);box-shadow:0 0 40px var(--c)}}
 @media(prefers-reduced-motion:reduce){.mycall.pop{animation:none}}
 #bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.sndb{margin-left:auto;flex:none;padding:6px 9px;font-size:1rem;line-height:1}.sndb+#acct{margin-left:8px}
-.nxt{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border-color:var(--acc)}
-.nxt .cd{font:700 1.5rem/1 "IBM Plex Mono",monospace;color:var(--acc);letter-spacing:.04em}
+.sndb{margin-left:auto;flex:none;padding:6px 9px;line-height:0;color:var(--ink)}.sndb.off{color:var(--mute)}.sndb+#acct{margin-left:8px}
+.nxt{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}.nxt>div{text-align:center}.nxt>div+div{border-left:2px dashed var(--line)}
+.nxt .cd{display:block;margin-top:6px;font:700 1.9rem/1 "IBM Plex Mono",monospace;color:var(--acc);letter-spacing:.04em}
 .nxt small{display:block;font:.55rem/1.6 "Press Start 2P","Courier New",monospace;color:var(--mute);text-transform:uppercase}
-.nxt .tz{font-weight:600}.nxt .frz{font-size:.9rem;color:var(--mute)}
+.nxt .frz{font-size:1.05rem;font-weight:600;line-height:1.8}
 .prep{border-color:var(--warn);text-align:center}
 .goldday{margin:4px 0 0;padding:8px 10px;border:2px dashed var(--warn);color:var(--warn);font-size:.88rem;text-align:center;background:color-mix(in srgb,var(--warn) 8%,var(--card))}
 .tl.gold .fb{border:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 22%,var(--card));box-shadow:0 0 20px color-mix(in srgb,var(--warn) 60%,transparent)}
@@ -307,7 +307,7 @@ button.opt.no:disabled{--c:var(--bad)}
 <canvas id="bgfx" aria-hidden="true"></canvas>
 <div class="wrap">
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
-<div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div><button class="rng sndb" id="sndb" aria-pressed="true" aria-label="Sound effects on">&#x1F50A;</button><div id="acct"></div></div>
+<div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div><button class="rng sndb" id="sndb" aria-label="Sound effects on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/></svg></button><div id="acct"></div></div>
 <div class="sub" id="hsub">Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.</div>
 <div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="stock">Stock of the day</button><button class="mt" role="tab" data-p="game">Daily trivia</button><button class="mt" role="tab" data-p="time">Time machine</button></div>
 
@@ -459,7 +459,8 @@ click:()=>tone(880,0,.05,'square',.03),right:()=>{tone(660,0,.09,'square',.04);t
 win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.08,.18,'square',.04)),gold:()=>[1319,1568,2093,1568,2637].forEach((f,i)=>tone(f,i*.06,.14,'triangle',.05)),
 cash:()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.07,.12,'square',.035));for(let i=0;i<6;i++)tone(2000+Math.random()*900,.35+i*.07,.06,'triangle',.03)},
 crash:()=>{tone(440,0,.9,'sawtooth',.045,70);tone(90,.7,.35,'square',.04)}})[n]()}catch(e){}}
-function sndBtn(){const b=$('#sndb');if(!b)return;b.textContent=SND?'\u{1F50A}':'\u{1F507}';b.setAttribute('aria-pressed',SND);b.setAttribute('aria-label','Sound effects '+(SND?'on':'off'));b.onclick=()=>{SND=!SND;try{localStorage.setItem('sotd_snd',SND?'on':'off')}catch(e){}sndBtn();if(SND)snd('click');toast('Sound '+(SND?'on':'off'))}}
+function sndBtn(){const b=$('#sndb');if(!b)return;b.innerHTML=SND?SPK_ON:SPK_OFF;b.classList.toggle('off',!SND);b.setAttribute('aria-label','Sound effects '+(SND?'on, tap to turn off':'off, tap to turn on'));b.onclick=()=>{SND=!SND;try{localStorage.setItem('sotd_snd',SND?'on':'off')}catch(e){}sndBtn();if(SND)snd('click')}}
+const SPK_ON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/></svg>',SPK_OFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 setTimeout(sndBtn,0);
 /* ticker: a loop of today's facts and the player's own stats, repeated so it never runs out of text */
 function tickItems(){const it=[],pc=(a,b)=>{const v=(a/b-1)*100;return `<span class="${v>=0?'u':'d'}">${v>=0?'\u25B2 +':'\u25BC '}${v.toFixed(1)}%</span>`};
@@ -687,7 +688,8 @@ const nm=nearMiss(q,r);return `<div class="card"><div class="qtag">${GT[q.t]||'Q
 function shareText(Q,st,tot,mx){const p=window.sotdTrivPct;return `Stock of the Day trivia \u00B7 ${fmtD(DAILY.id)}\n${tot}/${mx} \u00B7 ${rankOf(tot/mx)}\n${Q.map((q,i)=>emo(st.r[i].s,qMax(q))).join('')}${p!=null?`\nBeat ${p}% of players today`:''}\n${SHARE_URL}`}
 function copyText(el){if(!el)return;const t=el.textContent,ok=()=>{toast('Result copied');snd('click')},sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Press copy to finish')};try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}}
 /* mystery stock share: one line of results, no company name */
-function tShare(st){const n=st.f.length,p=window.sotdTilePct;return `Stock of the Day \u00B7 Mystery stock \u00B7 ${fmtD(TILES.id)}\n${st.st==='won'?`Solved in ${n} flip${n===1?'':'s'} \u00B7 ${st.s} pts`:`Stumped after ${n} flip${n===1?'':'s'}`}${p?' \u00B7 '+p:''}\n${SHARE_URL}`}
+function tShare(st){const n=st.f.length,p=window.sotdTilePct,s=st.s,won=st.st==='won',e=!won?'\u274C':s>=90?'\u{1F525}':s>=70?'\u2705':s>=40?'\u{1F44D}':'\u{1F605}';
+return `\u{1F4C8} Stock of the Day \u00B7 Mystery stock \u00B7 ${fmtD(TILES.id)}\n${e} ${won?`Solved in ${n} flip${n===1?'':'s'} \u00B7 ${s} pts`:`Stumped after ${n} flip${n===1?'':'s'}`}${p?`\n${/^Top/.test(p)?'\u{1F3C6}':'\u{1F4CA}'} ${p}`:''}\n${SHARE_URL}`}
 function resultCard(Q,st,tot,mx){const t=shareText(Q,st,tot,mx),hist=gameList(),best=Math.max(...hist.map(g=>g.tot)),isBest=tot>=best&&hist.length>1;
 return `<div class="card"><h2>Final score</h2><div class="big">${tot}<span style="font-size:1.2rem;color:var(--mute)"> / ${mx}</span></div><div class="rankt">${rankOf(tot/mx)}</div>${isBest?'<p class="good"><strong>New personal best!</strong></p>':''}<pre class="share" id="sharetxt">${esc(t)}</pre><div class="row"><button class="go" id="gcopy">Copy result</button></div><div class="note" style="margin-top:8px">Paste it to a friend and see who scores higher.</div></div>${nextHtml()}`}
 function bindGame(Q,st){const k=st.r.length;
@@ -833,7 +835,7 @@ function untilNext(){const o=etNow(),sec=(+o.hour)*3600+(+o.minute)*60+(+o.secon
 function hms(t){const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60,p=n=>String(n).padStart(2,'0');return (d?d+'d ':'')+p(h)+':'+p(m)+':'+p(s)}
 const stale=()=>{const o=etNow();return o.weekday!=='Sat'&&o.weekday!=='Sun'&&etToday()>DAILY.id};
 function nextHtml(){const teaser='';
-return `<div class="card nxt"><div><small>Next game in</small><span class="cd">${hms(untilNext())}</span></div>${teaser}<div class="frz">\u{1F525} ${G.streak||0}-day streak \u00B7 \u{1F9CA} ${frz()} freeze${frz()===1?'':'s'}</div></div>`}
+return `<div class="card nxt"><div><small>Next game in</small><span class="cd">${hms(untilNext())}</span></div>${teaser}<div class="frz">\u{1F525} ${G.streak||0}-day streak<br>\u{1F9CA} ${frz()} streak freeze${frz()===1?'':'s'}</div></div>`}
 function nextTick(){document.querySelectorAll('.nxt .cd').forEach(e=>e.textContent=hms(untilNext()))}
 setInterval(()=>{nextTick();const p=$('#prep');if(!p&&stale()&&document.querySelector('.mt')){const n=document.createElement('div');n.id='prep';n.className='card prep';n.innerHTML='<strong>A new game is on its way.</strong> <span class="note">Today\'s games are being prepared and usually appear within about 30 minutes after midnight Eastern. Refresh in a bit. Yesterday\'s games are still playable below.</span>';const t=$('.tabs');if(t)t.after(n)}},1000);
 function tileView(){const el=$('#tile'),body=$('#sbody'),tf=$('#tfacts');if(tf)tf.innerHTML='';if(!el||!body)return;
