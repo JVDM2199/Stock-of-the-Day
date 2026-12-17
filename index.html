@@ -199,6 +199,24 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .pill.mute{color:var(--mute)}
 .qslide{animation:qs .35s ease-out}
 @keyframes qs{from{opacity:0;transform:translateX(40px)}}
+/* time machine: your call */
+.callbox{margin:20px -6px 0;padding:16px 12px;border:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--bg));box-shadow:0 0 22px color-mix(in srgb,var(--warn) 28%,transparent);scroll-margin-top:12px}
+.callbox h3{font:.95rem/1.5 "Press Start 2P","Courier New",monospace;color:var(--warn);text-transform:uppercase;text-align:center;margin:0}
+.callbox .ask{text-align:center;font-weight:700;font-size:1.05rem;margin:6px 0 14px}
+.callbox .stp{font:.55rem/1.6 "Press Start 2P","Courier New",monospace;color:var(--mute);text-transform:uppercase;margin:14px 0 8px}
+.calls{display:grid;gap:12px}@media(min-width:560px){.calls{grid-template-columns:repeat(3,1fr)}}
+.cl{--c:var(--ink);display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 14px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent),4px 4px 0 var(--sh);transition:transform .08s}
+.cl.up{--c:var(--good)}.cl.dn{--c:var(--bad)}
+.cl .ic{flex:none;width:34px;text-align:center;font-size:1.7rem;line-height:1;color:var(--c)}
+.cl b{display:block;font:.8rem/1.5 "Press Start 2P","Courier New",monospace;text-transform:uppercase;color:var(--c)}.cl small{display:block;font-size:.85rem;color:var(--ink)}
+@media(min-width:560px){.cl{flex-direction:column;text-align:center;gap:8px}}
+.cl:hover,.cl:focus-visible{background:color-mix(in srgb,var(--c) 28%,var(--card));outline:none;transform:translate(-1px,-1px)}
+.cl:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
+.cl[aria-disabled=true]{opacity:.72;box-shadow:none}
+.nudge{animation:ndg .5s ease-out 2}@keyframes ndg{50%{transform:scale(1.04);box-shadow:0 0 26px var(--warn)}}
+.gobar{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:4px solid;border-image:linear-gradient(90deg,var(--good) 33.3%,var(--ink) 33.3% 66.6%,var(--bad) 66.6%) 1;box-shadow:0 -8px 24px rgba(0,0,0,.55);transition:transform .25s}
+.gobar.off{transform:translateY(110%);visibility:hidden}
+.gobar div{max-width:752px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.gobar strong{line-height:1.3}.gobar .go{flex:none}
 /* rank it: drag and drop */
 .rkl{list-style:none;margin:10px 0;padding:0;counter-reset:rk;position:relative}
 .rk{counter-increment:rk;display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;min-height:54px;border:3px solid var(--line);background:var(--card);box-shadow:3px 3px 0 var(--sh);line-height:1.3;position:relative}
@@ -620,17 +638,24 @@ function bank(){G.bank=G.bank||{bal:0,bon:0,claim:'',log:[]};return G.bank}
 const usd0=v=>'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
 function bankCard(){const b=bank(),got=b.claim===T(),net=b.bal-b.bon;
 return `<div class="card bank"><div class="qtag">Practice account</div><div class="row" style="align-items:center;justify-content:space-between;gap:12px"><div><div class="bv ${net>=0?'good':'bad'}">${usd0(b.bal)}</div>${b.bon?`<div class="note">${net>=0?'Up':'Down'} ${usd0(net)} from your calls</div>`:''}</div><div style="text-align:right">${got?'<div class="note">Bonus collected \u2713<br>Next one tomorrow</div>':'<button class="go" id="bkclaim">Collect $1,000 bonus</button>'}</div></div>${b.log.length?`<details style="margin-top:10px"><summary>Account history</summary>${b.log.slice().reverse().slice(0,30).map(l=>`<div class="exp"><strong>${esc(l.d)}</strong> \u00B7 ${esc(l.name)} \u00B7 ${esc(l.call)} \u00B7 staked ${usd0(l.stake)} \u00B7 <span class="${l.pl>=0?'good':'bad'}">${l.pl>=0?'+':'-'}${usd0(l.pl)}</span> \u00B7 balance ${usd0(l.bal)}</div>`).join('')}</details>`:''}</div>`}
+/* the bar stays on screen until the Your call panel is in view */
+let tmObs=null;
+function tmBar(){if(tmObs){tmObs.disconnect();tmObs=null}const b=$('#gobar'),c=$('#callbox');if(!b||!c)return;
+$('#gocall').onclick=()=>c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+if(!window.IntersectionObserver){b.classList.remove('off');return}
+tmObs=new IntersectionObserver(([e])=>b.classList.toggle('off',e.isIntersecting||e.boundingClientRect.top<0),{rootMargin:'0px 0px -110px 0px'});tmObs.observe(c)}
 function tmView(){const el=$('#tm');if(!el)return;G.tm=G.tm||{};const Q=TIME.q,bk=bank(),ready=bk.claim===T()&&bk.bal>0;let h=bankCard();
 Q.forEach((q,i)=>{const r=G.tm[tmKey(q)];
 if(r){h+=fbInvest(q,r,'')+`<details class="card"><summary><h2>What you were shown</h2></summary>${tmInfo(q)}</details>`}
-else{const dis=ready?'':' disabled';
-h+=`<div class="card" data-ti="${i}"><div class="qtag">Today's scenario \u00B7 100 pts</div><div class="qq">${esc(q.q)}</div><div class="note">${esc(q.ctx||'')}</div>${tmInfo(q)}<h3 style="margin-top:14px">Your stake</h3>${ready?`<div class="row" style="gap:6px;flex-wrap:wrap">${[.25,.5,.75,1].map(f=>`<button class="stk${f===tmStake?' on':''}" data-f="${f}">${f===1?'All in':f*100+'%'}<small>${usd0(Math.floor(bk.bal*f))}</small></button>`).join('')}</div>`:`<div class="note">${bk.claim===T()?'Your balance is $0, so there is nothing to bet today.':'Collect your daily bonus to place a bet.'}</div>`}<h3 style="margin-top:14px">Your call</h3>`+['Buy and hold','Skip it','Short it (bet on a fall)'].map((o,j)=>`<button class="opt" data-ti="${i}" data-oi="${j}"${dis}>${o}</button>`).join('')+`${!ready&&bk.claim!==T()?'<div class="callout">Collect your daily bonus to play <button class="go" id="bkclaim2">Collect $1,000 bonus</button></div>':''}<div class="note" style="margin-top:6px">Hindsight game with pretend money, not advice. Past results do not predict the future.</div></div>`}});
-el.innerHTML=h;
-['#bkclaim','#bkclaim2'].forEach(s=>{const cl=$(s);if(cl)cl.onclick=()=>{bk.claim=T();bk.bal+=1000;bk.bon+=1000;save();toast('+$1,000 added to your account');tmView();window.scrollTo&&window.scrollTo(0,0)}});
+else{
+h+=`<div class="card" data-ti="${i}"><div class="qtag">Today's scenario \u00B7 100 pts</div><div class="qq">${esc(q.q)}</div><div class="note">${esc(q.ctx||'')}</div>${tmInfo(q)}<div class="callbox" id="callbox"><h3>Your call</h3><div class="ask">It's ${esc(q.start.date)}. What do you do?</div>${ready?`<div class="stp">1. Pick your stake</div><div class="row" style="gap:6px;flex-wrap:wrap">${[.25,.5,.75,1].map(f=>`<button class="stk${f===tmStake?' on':''}" data-f="${f}">${f===1?'All in':f*100+'%'}<small>${usd0(Math.floor(bk.bal*f))}</small></button>`).join('')}</div><div class="stp">2. Make your move</div>`:bk.claim===T()?'<div class="note" style="margin-bottom:12px">Your balance is $0, so there is nothing to bet today.</div>':'<div class="callout" id="cbonus" style="margin:0 0 14px">Collect your daily $1,000 to play <button class="go" id="bkclaim2">Collect $1,000</button></div>'}<div class="calls">${[['up','\u25B2','Buy and hold','Bet it goes up'],['','\u25A0','Skip it','Sit this one out'],['dn','\u25BC','Short it','Bet it goes down']].map((o,j)=>`<button class="cl ${o[0]}" data-ti="${i}" data-oi="${j}" aria-disabled="${!ready}"><span class="ic" aria-hidden="true">${o[1]}</span><span><b>${o[2]}</b><small>${o[3]}</small></span></button>`).join('')}</div></div><div class="note" style="margin-top:6px">Hindsight game with pretend money, not advice. Past results do not predict the future.</div></div>`}});
+if(Q.some(q=>!G.tm[tmKey(q)]))h+='<div class="gobar off" id="gobar"><div><strong>Buy, skip or short?</strong><button class="go" id="gocall">Make your call \u25BC</button></div></div>';
+el.innerHTML=h;tmBar();
+['#bkclaim','#bkclaim2'].forEach(s=>{const cl=$(s);if(cl)cl.onclick=()=>{bk.claim=T();bk.bal+=1000;bk.bon+=1000;save();toast('+$1,000 added to your account');tmView();if(s==='#bkclaim2'&&$('#callbox'))$('#callbox').scrollIntoView({block:'start'});else window.scrollTo(0,0)}});
 el.querySelectorAll('.stk').forEach(b=>b.onclick=()=>{tmStake=+b.dataset.f;tmView()});
-el.querySelectorAll('button.opt[data-ti]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);let rec={s,x};
+el.querySelectorAll('.cl').forEach(b=>b.onclick=()=>{if(!ready){const c=$('#cbonus');toast(c?'Collect your $1,000 first':'Your balance is $0 today');if(c){c.classList.remove('nudge');c.getBoundingClientRect();c.classList.add('nudge')}return}const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);let rec={s,x};
 if(bk.claim===T()&&bk.bal>0){const stake=Math.max(1,Math.floor(bk.bal*tmStake)),ret=q.end.px/q.start.px-1;let pl=x===0?stake*ret:x===2?Math.max(-stake,-stake*ret):0;pl=Math.round(pl);bk.bal=Math.max(0,bk.bal+pl);rec={s,x,stake,pl,bal:bk.bal};bk.log.push({d:T(),name:q.name,call:['Buy and hold','Skip it','Short it'][x],stake,pl,bal:bk.bal});if(bk.log.length>60)bk.log=bk.log.slice(-60)}
-G.tm[tmKey(q)]=rec;award();save();tmView();hud()})}
+G.tm[tmKey(q)]=rec;award();save();tmView();hud();$('#tm').scrollIntoView({block:'start'})})}
 const TILE_GAME=true,TILE_COST=8,TILE_WRONG=4,TILE_MIN=10;
 function tOn(){return TILE_GAME&&typeof TILES!=='undefined'&&TILES.tiles&&TILES.tiles.length>=6&&STOCKS[0]&&TILES.stock===STOCKS[0].id}
 function tKey(){return TILES.id+':'+TILES.stock}
