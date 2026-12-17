@@ -201,9 +201,9 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 @keyframes qs{from{opacity:0;transform:translateX(40px)}}
 /* mystery stock solved: green wave, then the name stamps in */
 .win .tl{position:relative;pointer-events:none}.win>*:not(.tg):not(.wino){transition:opacity .25s;opacity:.25;pointer-events:none}
-.win .tl::after{content:"\25B2";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#04101a;background:var(--good);border:3px solid var(--ink);box-shadow:0 0 26px var(--good);animation:wvin .42s cubic-bezier(.2,.9,.3,1.3) both,wvfl .45s steps(2) 2;animation-delay:calc(var(--w)*75ms),1.15s}
+.win .tl::after{content:"";position:absolute;inset:0;z-index:2;background:color-mix(in srgb,var(--good) 34%,var(--card));border:3px solid color-mix(in srgb,var(--good) 70%,var(--card));box-shadow:0 0 14px color-mix(in srgb,var(--good) 35%,transparent);animation:wvin .42s cubic-bezier(.2,.9,.3,1.3) both,wvfl .55s ease-in-out 2;animation-delay:calc(var(--w)*75ms),1.15s}
 @keyframes wvin{from{transform:rotateY(90deg) scale(.6);opacity:0}}
-@keyframes wvfl{50%{background:var(--ink);box-shadow:0 0 44px var(--ink)}}
+@keyframes wvfl{50%{background:color-mix(in srgb,var(--good) 52%,var(--card));box-shadow:0 0 22px color-mix(in srgb,var(--good) 50%,transparent)}}
 .wino{position:absolute;inset:0;z-index:4;overflow:hidden;cursor:pointer}
 .wino .bn{position:absolute;left:10px;right:10px;top:var(--y,50%);transform:translateY(-50%) rotate(-3deg);padding:18px 10px;text-align:center;background:var(--bg);border:4px solid var(--good);box-shadow:0 0 40px var(--good),6px 6px 0 var(--sh);animation:stmp .4s cubic-bezier(.2,.8,.3,1.2) .85s both}
 .wino small{display:block;font:.6rem/1.6 "Press Start 2P","Courier New",monospace;color:var(--good);text-transform:uppercase}
@@ -212,6 +212,21 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 @keyframes stmp{from{transform:translateY(-50%) rotate(8deg) scale(2.6);opacity:0}}
 .wino i{position:absolute;left:var(--x);top:var(--y,50%);width:var(--s);height:var(--s);background:var(--k);animation:cnf 1.5s cubic-bezier(.15,.7,.4,1) .95s both}
 @keyframes cnf{0%{transform:none;opacity:0}8%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+/* time machine result: your money's line shoots up, stays flat or crashes */
+.tmo{--c:var(--good);position:fixed;z-index:20;background:rgba(7,10,24,.93);animation:tmi .2s both}.tmo.mid{--c:var(--ink)}.tmo.bad{--c:var(--bad)}
+@keyframes tmi{from{opacity:0}}
+.tmo svg{position:absolute;left:0;top:0;width:100%;height:100%;animation:drw .75s cubic-bezier(.5,0,.7,1) .1s both}.tmo.mid svg{animation-timing-function:linear}
+.tmo path{fill:none;stroke:var(--c);stroke-width:5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 7px var(--c))}
+@keyframes drw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.tmo .bn{left:50%;right:auto;width:min(340px,calc(100vw - 36px));margin-left:calc(min(340px,100vw - 36px)/-2);border-color:var(--c);box-shadow:0 0 32px color-mix(in srgb,var(--c) 60%,transparent),6px 6px 0 var(--sh);animation-delay:.75s}
+.tmo small,.tmo .sc{color:var(--c)}.tmo .sub{color:var(--mute);font-size:.9rem;margin-top:4px}
+.tmo i{--s:auto;top:var(--t);background:none;color:var(--k);font:700 var(--f)/1 "IBM Plex Mono",monospace;font-style:normal;animation:var(--an) var(--d) var(--w) both}
+.tmo.good i{--an:cup;animation-timing-function:cubic-bezier(.2,.6,.4,1)}.tmo.bad i{--an:cdn;animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+@keyframes cup{0%{transform:none;opacity:0}12%{opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),-125vh) rotate(var(--r));opacity:0}}
+@keyframes cdn{0%{transform:none;opacity:0;color:var(--good)}14%{opacity:1;color:var(--good)}40%{color:var(--bad)}80%{opacity:.9}100%{transform:translate(var(--dx),95vh) rotate(var(--r));opacity:0;color:var(--mute)}}
+.tmo.bad .in{position:absolute;inset:0;animation:shk .38s linear .72s}@keyframes shk{20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
+.tmo.bad .bn{transform-origin:0 0;animation:stmp .35s cubic-bezier(.2,.8,.3,1.1) .75s both,hng 1s cubic-bezier(.3,0,.3,1) 1.35s forwards}
+@keyframes hng{0%{transform:translateY(-50%) rotate(-3deg)}35%{transform:translateY(-50%) rotate(17deg)}60%{transform:translateY(-50%) rotate(7deg)}80%{transform:translateY(-50%) rotate(13deg)}100%{transform:translateY(-50%) rotate(11deg)}}
 .tres.in{animation:resin .45s ease-out both}@keyframes resin{from{transform:scale(.94);box-shadow:0 0 50px var(--good)}}
 .tres{flex-wrap:wrap}.tpct{flex:1 0 100%;border-top:2px dashed var(--line);padding-top:10px}.tpct:empty{display:none}
 .tpct b{font-size:1.05rem;color:var(--warn)}.tpct .trk{position:relative;height:10px;margin-top:8px;border:2px solid var(--line);background:var(--bg)}
@@ -661,6 +676,13 @@ function tmBar(){if(tmObs){tmObs.disconnect();tmObs=null}const b=$('#gobar'),c=$
 $('#gocall').onclick=()=>c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 if(!window.IntersectionObserver){b.classList.remove('off');return}
 tmObs=new IntersectionObserver(([e])=>b.classList.toggle('off',e.isIntersecting||e.boundingClientRect.top<0),{rootMargin:'0px 0px -110px 0px'});tmObs.observe(c)}
+/* plays once after a call; tap to skip. The result is already saved before it starts. */
+function tmShow(q,r,done){if($('.tmo'))return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
+const f=r.s/qMax(q),k=f>=.8?'good':f>=.4||r.pl>0?'mid':'bad',R=(a,b)=>a+Math.random()*(b-a),P={good:'M0 80 L12 72 L20 76 L34 58 L42 64 L56 42 L64 47 L80 20 L86 24 L100 3',mid:'M0 50 L14 50 L18 46 L22 54 L26 50 L48 50 L52 46 L56 54 L60 50 L100 50',bad:'M0 18 L12 24 L20 16 L32 30 L40 25 L52 44 L58 38 L72 70 L78 65 L90 100'};
+const bits=k==='mid'?'':Array.from({length:30},(_,i)=>k==='good'?`<i style="--x:${R(2,94).toFixed(0)}%;--t:${R(98,112).toFixed(0)}%;--f:${R(1.3,3).toFixed(1)}rem;--k:${['var(--good)','var(--warn)','var(--good)','var(--ink)'][i%4]};--dx:${R(-50,50).toFixed(0)}px;--r:${R(-60,60).toFixed(0)}deg;--d:${R(1.2,1.9).toFixed(2)}s;--w:${R(.2,1).toFixed(2)}s">$</i>`:`<i style="--x:${R(2,94).toFixed(0)}%;--t:${R(5,45).toFixed(0)}%;--f:${R(1.2,2.4).toFixed(1)}rem;--dx:${R(-40,40).toFixed(0)}px;--r:${R(-220,220).toFixed(0)}deg;--d:${R(1.1,1.8).toFixed(2)}s;--w:${R(.6,1.1).toFixed(2)}s">$</i>`).join('');
+const head={good:'Great call!',mid:'Fair call',bad:'Ouch, tough one'}[k],pl=r.pl||0,amt=r.stake==null?'+'+r.s+' pts':(pl>0?'+':pl<0?'-':'')+'$'+Math.abs(pl).toLocaleString('en-US');
+const o=document.createElement('div');o.className='wino tmo '+k;o.innerHTML=`<div class="in"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${P[k]}"/></svg>${bits}<div class="bn" role="status"><small>${head}</small><b>${esc(q.name)}</b><div class="sc">${amt}</div><div class="sub">${['You bought','You skipped it','You shorted it'][r.x]}</div></div></div>`;
+document.body.appendChild(o);let over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);done();o.remove()},t=setTimeout(end,3200);setTimeout(()=>o.onclick=end,400)}
 function tmView(){const el=$('#tm');if(!el)return;G.tm=G.tm||{};const Q=TIME.q,bk=bank(),ready=bk.claim===T()&&bk.bal>0;let h=bankCard();
 Q.forEach((q,i)=>{const r=G.tm[tmKey(q)];
 if(r){h+=fbInvest(q,r,'')+`<details class="card"><summary><h2>What you were shown</h2></summary>${tmInfo(q)}</details>`}
@@ -672,7 +694,7 @@ el.innerHTML=h;tmBar();
 el.querySelectorAll('.stk').forEach(b=>b.onclick=()=>{tmStake=+b.dataset.f;tmView()});
 el.querySelectorAll('.cl').forEach(b=>b.onclick=()=>{if(!ready){const c=$('#cbonus');toast(c?'Collect your $1,000 first':'Your balance is $0 today');if(c){c.classList.remove('nudge');c.getBoundingClientRect();c.classList.add('nudge')}return}const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);let rec={s,x};
 if(bk.claim===T()&&bk.bal>0){const stake=Math.max(1,Math.floor(bk.bal*tmStake)),ret=q.end.px/q.start.px-1;let pl=x===0?stake*ret:x===2?Math.max(-stake,-stake*ret):0;pl=Math.round(pl);bk.bal=Math.max(0,bk.bal+pl);rec={s,x,stake,pl,bal:bk.bal};bk.log.push({d:T(),name:q.name,call:['Buy and hold','Skip it','Short it'][x],stake,pl,bal:bk.bal});if(bk.log.length>60)bk.log=bk.log.slice(-60)}
-G.tm[tmKey(q)]=rec;award();save();tmView();hud();$('#tm').scrollIntoView({block:'start'})})}
+G.tm[tmKey(q)]=rec;save();tmShow(q,rec,()=>{award();save();tmView();hud();$('#tm').scrollIntoView({block:'start'})})})}
 const TILE_GAME=true,TILE_COST=8,TILE_WRONG=4,TILE_MIN=10;
 function tOn(){return TILE_GAME&&typeof TILES!=='undefined'&&TILES.tiles&&TILES.tiles.length>=6&&STOCKS[0]&&TILES.stock===STOCKS[0].id}
 function tKey(){return TILES.id+':'+TILES.stock}
