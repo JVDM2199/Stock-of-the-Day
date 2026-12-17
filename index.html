@@ -308,7 +308,7 @@ button.opt.no:disabled{--c:var(--bad)}
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="view"></div>
 <div class="card" id="past"></div>
-<details class="card" id="trbox"><summary><h2>Training: chart gym, flashcards, Technical Lab</h2></summary><div id="trin">
+<details class="card" id="trbox" hidden><summary><h2>Training: chart gym, flashcards, Technical Lab</h2></summary><div id="trin">
 <div class="card" id="gym"></div>
 <div class="card" id="lingo"></div>
 <div class="card">
@@ -330,7 +330,7 @@ button.opt.no:disabled{--c:var(--bad)}
 
 
 
-<p class="note">Educational use only, not investment advice. Game answers and stock figures come from public news and data sites near the dates shown, and some are derived or rounded; verify current numbers on your brokerage or charting platform. Chart questions and the chart gym use simulated practice data, not real stocks. Scores, streaks and predictions are saved in this browser, and also to your account if you choose to sign in.</p>
+<p class="note">Educational use only, not investment advice. Game answers and stock figures come from public news and data sites near the dates shown, and some are derived or rounded; verify current numbers on your brokerage or charting platform. Chart questions use simulated practice data, not real stocks. Scores, streaks and predictions are saved in this browser, and also to your account if you choose to sign in.</p>
 <p class="note"><strong>About.</strong> Stock of the Day is a free learning game, not a brokerage or advisory service, and nothing here is a recommendation to buy or sell any security. Facts and prices are gathered from public sources (company reports and investor pages, Fortune, stockanalysis.com and other news and data sites) near the dates shown, and each game answer links to its source. Errors are possible, so check an official source before relying on any number. You can play without an account.</p>
 <p class="note"><strong>Privacy.</strong> If you sign in with Google, this site uses Google Firebase to store your name and email for sign-in, plus your nickname, scores and game progress. Other players can see only your nickname and scores. Mystery stock scores, and daily trivia scores from players who are not signed in, are counted anonymously in that day's rankings, with no name attached. Nothing is sold or used for ads. You can delete your account and its data from the account button at the top of the page.</p>
 </div>
@@ -493,12 +493,12 @@ if(!done(i)){G.answered[key]=ok?'c':'w';if(ok){G.correct++;award()}else save();
 if(s.quiz.every((_,j)=>done(j)==='c')&&!G.perfect[rk]){G.perfect[rk]=1;award()}}
 qzT=setTimeout(()=>go(i+1),3500)})}
 function pastCard(){const pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
-const rows=PAST.map(p=>{const pr=G.preds[p.id+'|'+p.target],has=p.after!=null,chg=has?(p.after/p.px-1)*100:0;
-const pick=pr?(pr.dir==='up'?pill('good','\u25B2 Higher'):pill('bad','\u25BC Lower')):pill('mute','No pick');
+const rows=PAST.filter(p=>G.preds[p.id+'|'+p.target]).map(p=>{const pr=G.preds[p.id+'|'+p.target],has=p.after!=null,chg=has?(p.after/p.px-1)*100:0;
+const pick=pr.dir==='up'?pill('good','\u25B2 Higher'):pill('bad','\u25BC Lower');
 const res=has?pill(chg>0?'good':chg<0?'bad':'mute',`${chg>0?'\u25B2 +':chg<0?'\u25BC ':''}${chg.toFixed(1)}%`):pill('warn','Pending');
 const win=has&&pr?(p.after>p.px)===(pr.dir==='up'):null;
 return `<div class="pk ${win===true?'win':win===false?'loss':''}"><div class="pkh"><strong>${p.name} <span class="note">${p.id}</span></strong>${win===null?'':pill(win?'good':'bad',win?'\u2714 Win':'\u2718 Miss')}</div><div class="pkr"><span>Your pick ${pick}</span><span>Result ${res}</span></div><div class="note">$${p.px} ${has?'\u2192 $'+p.after:'\u00B7 closes '+fmtD(p.target)}</div></div>`}).join('');
-$('#past').innerHTML=`<h2>Past picks</h2>${rows||'<div class="note">Nothing here yet.</div>'}`}
+$('#past').innerHTML=`<h2>Past picks</h2>${rows||'<div class="note">You haven\'t made a pick yet. Make your first one in Predict the move above, and your picks and results will show up here.</div>'}`}
 function resolveAll(){PAST.forEach(p=>{if(p.after==null)return;const pr=G.preds[p.id+'|'+p.target];if(!pr||pr.done)return;const ok=(p.after>p.px)===(pr.dir==='up');pr.done=1;pr.ok=ok;G.pt++;if(ok){G.pc++;award()}else{save();toast('Call on '+p.id+' missed. Check Past picks to learn why.')}})}
 
 /* ---- Chart gym ---- */
@@ -653,7 +653,7 @@ el.innerHTML=`<div class="card"><h2>Your scorecard</h2><div class="stats"><div><
 <h3 style="margin-top:14px">${last.length>1?'Last '+last.length+' games':'Your first game'}</h3><div class="bars">${[...pad(last.length),...last].map(g=>g?`<div class="${cls(g.tot,g.mx)}${g.key===gid?' today':''}" style="height:${Math.max(4,Math.round(g.tot/g.mx*100))}%" title="${fmtD(g.id)}: ${g.tot}/${g.mx}"></div>`:'<div style="background:none"></div>').join('')}</div><div class="blab">${[...pad(last.length),...last].map(g=>`<span>${g?g.id.slice(5).replace('-','/'):''}</span>`).join('')}</div>
 ${(fm.length>1&&L.length>=3)?`<p class="note" style="margin-top:10px">Strongest format: <strong>${GT[fm[0].t]||fm[0].t}</strong> (${fm[0].p}%). Weakest: <strong>${GT[fm[fm.length-1].t]||fm[fm.length-1].t}</strong> (${fm[fm.length-1].p}%).</p>`:''}</div>
 <div class="card hof"><h2>Your leaderboard: best days</h2><ul>${best.slice(0,5).map((g,i)=>`<li><span class="md">${medals[i]}</span><strong>${g.tot}/${g.mx}</strong> <span class="note">${fmtD(g.id)} \u00B7 ${g.r.map(r=>emo(r.s,r.m||100)).join('')}</span></li>`).join('')}</ul><div class="note">Beat your own record, then challenge friends by sharing your result.</div></div>`}
-const TABDESC={stockgame:'Mystery stock! Flip tiles to reveal facts about today\'s company and guess it with as few flips as you can. Solve it or give up to unlock the full breakdown.',game:'Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.',time:'One trip back in time every weekday. Study a real company\'s chart, technical signals and fundamentals as of a past date, collect your daily $1,000 of pretend money, bet it on Buy and hold, Skip it or Short it, then see how it really played out. A game of hindsight with fake money, not advice.',stock:'One stock a day, explained: what the business does, the key numbers, what the chart is saying, then a quick quiz and a prediction. Training tools are at the bottom. For learning, not for telling you what to buy.'};
+const TABDESC={stockgame:'Mystery stock! Flip tiles to reveal facts about today\'s company and guess it with as few flips as you can. Solve it or give up to unlock the full breakdown.',game:'Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.',time:'One trip back in time every weekday. Study a real company\'s chart, technical signals and fundamentals as of a past date, collect your daily $1,000 of pretend money, bet it on Buy and hold, Skip it or Short it, then see how it really played out. A game of hindsight with fake money, not advice.',stock:'One stock a day, explained: what the business does, the key numbers, what the chart is saying, then a quick quiz and a prediction. For learning, not for telling you what to buy.'};
 let curTab='stock';
 function updSub(){$('#hsub').textContent=(curTab==='stock'&&tOn()&&!tSt().st)?TABDESC.stockgame:TABDESC[curTab]}
 function mainTabs(){const pick=p=>{curTab=p;updSub();['game','time','stock'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
