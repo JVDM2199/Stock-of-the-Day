@@ -97,11 +97,13 @@ try{if(!st.p){const id=hex(crypto.getRandomValues(new Uint8Array(16)));await F.s
 const c=async(...q)=>(await F.getCount(F.query(tiles(),...q))).data().count,[n,hi,lo]=await Promise.all([c(),c(F.where('score','>',st.s)),c(F.where('score','<',st.s))]);tRes={k,t:Date.now(),n,hi,lo,won:st.st==='won'};drawPct()}
 catch(e){console.warn('tile score',e&&e.code)}tBusy=false}
 /* percentile rank: everyone you beat, plus half of those you tied */
-function drawPct(){const el=$('#tpct'),r=tRes;if(!el||!r)return;const others=r.n-1,ppl=r.n.toLocaleString('en-US')+' players';
+function drawPct(){const el=$('#tpct'),r=tRes;if(!el||!r)return;tShareP(r);const others=r.n-1,ppl=r.n.toLocaleString('en-US')+' players';
 if(!r.won){el.innerHTML=others>0?`<b>${r.hi} of ${ppl}</b> solved it today`:'You are the first player to finish today.';return}
 if(others<1){el.innerHTML='<b>First player to finish today!</b><div class="note">Check back later to see how your score holds up.</div>';return}
 const p=Math.max(1,Math.min(99,Math.round(100*(r.lo+(others-r.hi-r.lo)/2)/others)));
 el.innerHTML=r.hi===0?`<b>${others-r.lo>0?'Tied for the top score today':'Top score today!'}</b> <span class="note">out of ${ppl}</span><div class="trk"><span style="width:100%"></span></div>`:`<b>${ord(p)} percentile</b> today <span class="note">out of ${ppl}</span><div class="trk"><span style="width:${p}%"></span></div>`}
+function tShareP(r){const others=r.n-1;let t='';if(r.won&&others>0){const p=Math.max(1,Math.min(99,Math.round(100*(r.lo+(others-r.hi-r.lo)/2)/others)));t=r.hi===0?'Top score today!':`${ord(p)} percentile today`}
+window.sotdTilePct=t;const sh=$('#tsharetxt'),st=tSt();if(sh&&window.tShare)sh.textContent=tShare(st)}
 window.onTileDone=()=>{tilePct()};
 const TABS={day:['Today',()=>F.collection(db,'days',day,'scores')],week:['This week',()=>F.collection(db,'weeks',week,'scores')],all:['All time',()=>F.collection(db,'players')]};
 async function load(t){const c=cache[t];if(c&&Date.now()-c.t<60000)return c;const col=TABS[t][1](),cnt=async(...q)=>(await F.getCount(F.query(col,...q))).data().count;
@@ -118,6 +120,7 @@ const head=`<h2>Leaderboard</h2><div class="lbt" role="tablist">${Object.entries
 const draw=h=>{el.innerHTML=`<div class="card">${head}${h}</div>`;el.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>{tab=b.dataset.lb;board()});const s=el.querySelector('[data-in]');if(s)s.onclick=()=>openAcct()};
 if(!cache[t])draw('<div class="note" style="margin-top:12px">Loading scores...</div>');
 let r;try{r=await load(t)}catch(e){if(t===tab)draw('<div class="note" style="margin-top:12px">Could not load scores right now. Tap a tab to try again.</div>');return}
+if(t==='day'&&r.mine&&r.mine.in&&!r.mine.solo&&window.sotdTrivPct!==r.mine.beat){window.sotdTrivPct=r.mine.beat;const sh=document.getElementById('sharetxt');if(sh&&window.gameView)gameView()}
 if(t==='day'&&r.n){window.sotdTickX=[`PLAYERS TODAY <b>${r.n}</b>`];if(window.tick)tick()}
 if(t!==tab)return;const m=r.mine,when={day:'today',week:'this week',all:'overall'}[t],ppl=r.n===1?'1 player':r.n+' players';let rk=0,prev=null;
 const row=(p,k,you)=>`<li class="${you?'me':''}"><span class="md">${medal(k)}</span><span class="nm">${esc(p.name)}${you?' <span class="chip">You</span>':''}</span><strong>${p.score.toLocaleString('en-US')}</strong>${t==='day'?'':`<span class="note gm">${p.games} game${p.games===1?'':'s'}</span>`}</li>`;
