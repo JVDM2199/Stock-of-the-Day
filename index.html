@@ -254,7 +254,10 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .tl.gold.flip .fi{animation:gsh 1.1s ease-out .55s}@keyframes gsh{30%{filter:brightness(1.8) drop-shadow(0 0 18px var(--warn))}}
 .lossf.gain{background:var(--warn);color:#1a1300;box-shadow:0 0 22px var(--warn)}
 .close{display:inline-block;margin:10px 0 2px;padding:6px 12px;border:2px solid var(--warn);color:var(--warn);font:.62rem/1.6 "Press Start 2P","Courier New",monospace;text-transform:uppercase;animation:ptp .5s ease-out both}
-.tshare{flex:1 0 100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tshare pre{margin:0;flex:1;min-width:0}
+.tcd{text-align:center;padding:0 12px;border-left:2px dashed var(--line);border-right:2px dashed var(--line)}.tcd small{display:block;font:.5rem/1.6 "Press Start 2P","Courier New",monospace;color:var(--mute);text-transform:uppercase}.tcd .cd{font:700 1.15rem/1.2 "IBM Plex Mono",monospace;color:var(--acc)}
+.tres .trl{flex:1;min-width:0}.tfoot{flex:1 0 100%;display:flex;justify-content:flex-end;margin-top:-2px}.tfoot .go{padding:8px 14px}
+.tpct{order:5}.tfoot{order:6}
+@media(max-width:420px){.tcd{padding:0 8px}.tcd .cd{font-size:.95rem}}
 .tres.in{animation:resin .45s ease-out both}@keyframes resin{from{transform:scale(.94);box-shadow:0 0 50px var(--good)}}
 .tres{flex-wrap:wrap}.tpct{flex:1 0 100%;border-top:2px dashed var(--line);padding-top:10px}.tpct:empty{display:none}
 .tpct b{font-size:1.05rem;color:var(--warn)}.tpct .trk{position:relative;height:10px;margin-top:8px;border:2px solid var(--line);background:var(--bg)}
@@ -686,6 +689,7 @@ function fbCard(q,r,btn,i){if(q.t==='invest')return fbInvest(q,r,btn);const m=qM
 const src=typeof q.src==='string'&&q.src.startsWith('https://')?` <a href="${esc(q.src)}" target="_blank" rel="noopener" style="color:var(--acc)">Source</a>`:'';
 const nm=nearMiss(q,r);return `<div class="card"><div class="qtag">${GT[q.t]||'Question'} <span class="gpt ${f>=.8?'good':f>=.4?'warn':'bad'}">+${r.s} / ${m} pts</span></div><div class="qq">${esc(q.q)}</div>${nm?`<div class="close">${nm}</div>`:''}${q._g?gChart(q):''}${line?`<div class="note">${line}</div>`:''}${resRows(q,r,i)}<div class="why"><div class="exp">${esc(q.e)}${src}</div><div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div></div></div>`}
 function shareText(Q,st,tot,mx){const p=window.sotdTrivPct;return `Stock of the Day trivia \u00B7 ${fmtD(DAILY.id)}\n${tot}/${mx} \u00B7 ${rankOf(tot/mx)}\n${Q.map((q,i)=>emo(st.r[i].s,qMax(q))).join('')}${p!=null?`\nBeat ${p}% of players today`:''}\n${SHARE_URL}`}
+function copyStr(t){const ok=()=>{toast('Result copied');snd('click')};try{navigator.clipboard.writeText(t).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()})}catch(e){}}
 function copyText(el){if(!el)return;const t=el.textContent,ok=()=>{toast('Result copied');snd('click')},sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Press copy to finish')};try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}}
 /* mystery stock share: one line of results, no company name */
 function tShare(st){const n=st.f.length,p=window.sotdTilePct,s=st.s,won=st.st==='won',e=!won?'\u274C':s>=90?'\u{1F525}':s>=70?'\u2705':s>=40?'\u{1F44D}':'\u{1F605}';
@@ -836,7 +840,7 @@ function hms(t){const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.fl
 const stale=()=>{const o=etNow();return o.weekday!=='Sat'&&o.weekday!=='Sun'&&etToday()>DAILY.id};
 function nextHtml(){const teaser='';
 return `<div class="card nxt"><div><small>Next game in</small><span class="cd">${hms(untilNext())}</span></div>${teaser}<div class="frz">\u{1F525} ${G.streak||0}-day streak<br>\u{1F9CA} ${frz()} streak freeze${frz()===1?'':'s'}</div></div>`}
-function nextTick(){document.querySelectorAll('.nxt .cd').forEach(e=>e.textContent=hms(untilNext()))}
+function nextTick(){document.querySelectorAll('.nxt .cd,.tcd .cd').forEach(e=>e.textContent=hms(untilNext()))}
 setInterval(()=>{nextTick();const p=$('#prep');if(!p&&stale()&&document.querySelector('.mt')){const n=document.createElement('div');n.id='prep';n.className='card prep';n.innerHTML='<strong>A new game is on its way.</strong> <span class="note">Today\'s games are being prepared and usually appear within about 30 minutes after midnight Eastern. Refresh in a bit. Yesterday\'s games are still playable below.</span>';const t=$('.tabs');if(t)t.after(n)}},1000);
 function tileView(){const el=$('#tile'),body=$('#sbody'),tf=$('#tfacts');if(tf)tf.innerHTML='';if(!el||!body)return;
 if(!tOn()){el.innerHTML='';body.hidden=false;updSub();tick();return}
@@ -851,7 +855,7 @@ const go=()=>{const iv=$('#tgin'),v=tNorm(iv.value);if(!v)return;tSure=false;if(
 $('#tgbtn').onclick=go;tSug($('#tgin'),$('#tgsug'),go);
 $('#tgup').onclick=()=>{if(!tSure){tSure=true;clearTimeout(tSureT);tSureT=setTimeout(()=>{tSure=false;if(!tDone())tileView()},4000);tileView();return}st.st='gave';st.s=0;tSure=false;save();award();tileView();window.scrollTo(0,0)}}
 else{const nm=TILES.names[0],won=st.st==='won',sc=won?st.s:0,tone=!won?'bad':sc>=70?'good':sc>=40?'warn':'bad',word=!won?'GAVE UP':sc>=90?'LEGEND':sc>=70?'GREAT':sc>=40?'NICE':'PHEW';
-el.innerHTML=`<div class="card tres"><div class="trl"><div class="qtag">Mystery stock \u00B7 ${won?'solved':'revealed'}</div><div class="trn">${esc(nm)}</div><div class="note">${won?`${st.f.length} tile${st.f.length===1?'':'s'} flipped${st.w?` \u00B7 ${st.w} wrong guess${st.w===1?'':'es'}`:''}`:'Full breakdown below'}</div></div><div class="trs ${tone}"><div class="num">${sc}<small>/100</small></div><div class="wd">${word}</div></div><div class="tshare"><pre class="share" id="tsharetxt">${esc(tShare(st))}</pre><button class="go" id="tcopy">Copy result</button></div><div class="tpct" id="tpct"></div></div>${nextHtml()}`;$('#tcopy').onclick=()=>copyText($('#tsharetxt'));if(window.onTileDone)window.onTileDone();
+el.innerHTML=`<div class="card tres"><div class="trl"><div class="qtag">Mystery stock \u00B7 ${won?'solved':'revealed'}</div><div class="trn">${esc(nm)}</div><div class="note">${won?`${st.f.length} tile${st.f.length===1?'':'s'} flipped${st.w?` \u00B7 ${st.w} wrong guess${st.w===1?'':'es'}`:''}`:'Full breakdown below'}</div></div><div class="tcd"><small>Next game</small><span class="cd">${hms(untilNext())}</span></div><div class="trs ${tone}"><div class="num">${sc}<small>/100</small></div><div class="wd">${word}</div></div><div class="tpct" id="tpct"></div><div class="tfoot"><button class="go" id="tcopy">Copy result</button></div></div>`;$('#tcopy').onclick=()=>copyStr(tShare(tSt()));if(window.onTileDone)window.onTileDone();
 if(tf)tf.innerHTML=`<details class="card"><summary><h2>All ${TILES.tiles.length} mystery facts</h2></summary>${TILES.tiles.map((t,i)=>`<div class="exp"><strong>${esc(t.k)}${st.f.includes(i)?' (flipped)':''}:</strong> ${esc(t.f)} ${t.src&&/^https:\/\//.test(t.src)?`<a href="${esc(t.src)}" target="_blank" rel="noopener" style="color:var(--acc)">source</a>`:''}</div>`).join('')}</details>`}
 updSub();tick();tFit(el)}
 function lab(){const p=+$('#lp').value,a=+$('#l50').value,b=+$('#l200').value,r=+$('#lr').value;const o=[];
