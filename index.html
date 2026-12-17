@@ -199,6 +199,23 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .pill.mute{color:var(--mute)}
 .qslide{animation:qs .35s ease-out}
 @keyframes qs{from{opacity:0;transform:translateX(40px)}}
+/* mystery stock solved: green wave, then the name stamps in */
+.win .tl{position:relative;pointer-events:none}.win>*:not(.tg):not(.wino){transition:opacity .25s;opacity:.25;pointer-events:none}
+.win .tl::after{content:"\25B2";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#04101a;background:var(--good);border:3px solid var(--ink);box-shadow:0 0 26px var(--good);animation:wvin .42s cubic-bezier(.2,.9,.3,1.3) both,wvfl .45s steps(2) 2;animation-delay:calc(var(--w)*75ms),1.15s}
+@keyframes wvin{from{transform:rotateY(90deg) scale(.6);opacity:0}}
+@keyframes wvfl{50%{background:var(--ink);box-shadow:0 0 44px var(--ink)}}
+.wino{position:absolute;inset:0;z-index:4;overflow:hidden;cursor:pointer}
+.wino .bn{position:absolute;left:10px;right:10px;top:var(--y,50%);transform:translateY(-50%) rotate(-3deg);padding:18px 10px;text-align:center;background:var(--bg);border:4px solid var(--good);box-shadow:0 0 40px var(--good),6px 6px 0 var(--sh);animation:stmp .4s cubic-bezier(.2,.8,.3,1.2) .85s both}
+.wino small{display:block;font:.6rem/1.6 "Press Start 2P","Courier New",monospace;color:var(--good);text-transform:uppercase}
+.wino b{display:block;font:1.25rem/1.4 "Press Start 2P","Courier New",monospace;color:var(--ink);overflow-wrap:anywhere;margin:6px 0}
+.wino .sc{font:700 1.7rem/1.2 "IBM Plex Mono",monospace;color:var(--warn)}
+@keyframes stmp{from{transform:translateY(-50%) rotate(8deg) scale(2.6);opacity:0}}
+.wino i{position:absolute;left:var(--x);top:var(--y,50%);width:var(--s);height:var(--s);background:var(--k);animation:cnf 1.5s cubic-bezier(.15,.7,.4,1) .95s both}
+@keyframes cnf{0%{transform:none;opacity:0}8%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.tres.in{animation:resin .45s ease-out both}@keyframes resin{from{transform:scale(.94);box-shadow:0 0 50px var(--good)}}
+.tres{flex-wrap:wrap}.tpct{flex:1 0 100%;border-top:2px dashed var(--line);padding-top:10px}.tpct:empty{display:none}
+.tpct b{font-size:1.05rem;color:var(--warn)}.tpct .trk{position:relative;height:10px;margin-top:8px;border:2px solid var(--line);background:var(--bg)}
+.tpct .trk span{display:block;height:100%;background:var(--warn);animation:grw .8s ease-out both;transform-origin:left}@keyframes grw{from{transform:scaleX(0)}}
 /* time machine: your call */
 .callbox{margin:20px -6px 0;padding:16px 12px;border:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--bg));box-shadow:0 0 22px color-mix(in srgb,var(--warn) 28%,transparent);scroll-margin-top:12px}
 .callbox h3{font:.95rem/1.5 "Press Start 2P","Courier New",monospace;color:var(--warn);text-transform:uppercase;text-align:center;margin:0}
@@ -291,7 +308,7 @@ button.opt.no:disabled{--c:var(--bad)}
 
 <p class="note">Educational use only, not investment advice. Game answers and stock figures come from public news and data sites near the dates shown, and some are derived or rounded; verify current numbers on your brokerage or charting platform. Chart questions and the chart gym use simulated practice data, not real stocks. Scores, streaks and predictions are saved in this browser, and also to your account if you choose to sign in.</p>
 <p class="note"><strong>About.</strong> Stock of the Day is a free learning game, not a brokerage or advisory service, and nothing here is a recommendation to buy or sell any security. Facts and prices are gathered from public sources (company reports and investor pages, Fortune, stockanalysis.com and other news and data sites) near the dates shown, and each game answer links to its source. Errors are possible, so check an official source before relying on any number. You can play without an account.</p>
-<p class="note"><strong>Privacy.</strong> If you sign in with Google, this site uses Google Firebase to store your name and email for sign-in, plus your nickname, scores and game progress. Other players can see only your nickname and scores. If you play without signing in, your daily score is counted anonymously in that day's ranking, with no name attached. Nothing is sold or used for ads. You can delete your account and its data from the account button at the top of the page.</p>
+<p class="note"><strong>Privacy.</strong> If you sign in with Google, this site uses Google Firebase to store your name and email for sign-in, plus your nickname, scores and game progress. Other players can see only your nickname and scores. Mystery stock scores, and daily trivia scores from players who are not signed in, are counted anonymously in that day's rankings, with no name attached. Nothing is sold or used for ads. You can delete your account and its data from the account button at the top of the page.</p>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -692,6 +709,14 @@ let g=`<div class="tg" style="--n:${cats.length}">`+cats.map(c=>`<div class="th"
 for(let r=0;r<rows;r++)cats.forEach(c=>{const i=c.i[r];if(i===undefined){g+='<div></div>';return}const on=st.f.includes(i);
 g+=`<${on?'div':'button'} class="tl${on?' flip':''}" data-ti="${i}" aria-label="${on?'Flipped tile':'Flip tile'}"><span class="fi"><span class="ff"></span><span class="fb">${on?esc(tMask(TILES.tiles[i].f)):''}</span></span></${on?'div':'button'}>`});
 return g+'</div>'}
+/* plays once when the mystery is solved; tap to skip. The result is already saved before it starts. */
+function winShow(score,done){const card=$('#tile .card'),g=card&&card.querySelector('.tg');if(!g||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
+const inp=$('#tgin');if(inp)inp.blur();card.querySelectorAll('button,input').forEach(e=>e.disabled=true);
+const n=+getComputedStyle(g).getPropertyValue('--n')||4;g.querySelectorAll('.tl').forEach((t,i)=>t.style.setProperty('--w',i%n+Math.floor(i/n)));
+g.scrollIntoView({block:'center'});card.classList.add('win');
+const o=document.createElement('div');o.className='wino';o.style.setProperty('--y',g.offsetTop+g.offsetHeight/2+'px');const R=(a,b)=>a+Math.random()*(b-a),K=['var(--good)','var(--warn)','var(--acc)','var(--ink)'];
+o.innerHTML=Array.from({length:34},(_,i)=>`<i style="--x:${R(35,65).toFixed(0)}%;--s:${R(6,13).toFixed(0)}px;--k:${K[i%4]};--dx:${R(-230,230).toFixed(0)}px;--dy:${R(-260,230).toFixed(0)}px;--r:${R(-540,540).toFixed(0)}deg"></i>`).join('')+`<div class="bn" role="status"><small>Solved!</small><b>${esc(TILES.names[0])}</b><div class="sc">+${score}</div></div>`;
+card.appendChild(o);let over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);done()},t=setTimeout(end,3000);setTimeout(()=>o.onclick=end,400)}
 function tileView(){const el=$('#tile'),body=$('#sbody'),tf=$('#tfacts');if(tf)tf.innerHTML='';if(!el||!body)return;
 if(!tOn()){el.innerHTML='';body.hidden=false;updSub();tick();return}
 const st=tSt(),done=!!st.st,left=tScore(st);body.hidden=!done;
@@ -701,11 +726,11 @@ ${tBoard(st)}
 <div class="note" id="tgmsg" style="margin-top:6px">${esc(tMsg)}</div>
 <div style="margin-top:10px"><button class="flag" id="tgup">${tSure?'Tap again to give up':'\u{1F6A9} Give up'}</button></div></div>`;
 el.querySelectorAll('button.tl').forEach(b=>b.onclick=()=>{const i=+b.dataset.ti;if(st.f.includes(i))return;tMsg='';tSure=false;st.f.push(i);save();b.querySelector('.fb').textContent=tMask(TILES.tiles[i].f);tFit(b);b.getBoundingClientRect();b.classList.add('flip');b.setAttribute('aria-label','Flipped tile');b.disabled=true;const pt=$('#tile .pts');if(pt)pt.textContent=tScore(st);const m=$('#tgmsg');if(m)m.textContent='';const u=$('#tgup');if(u)u.textContent='\u{1F6A9} Give up'});
-const go=()=>{const iv=$('#tgin'),v=tNorm(iv.value);if(!v)return;tSure=false;if((iv.dataset.tk&&iv.dataset.tk===TILES.stock)||TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();award();tileView();window.scrollTo(0,0)}else{st.w++;save();tMsg='Not it. -'+TILE_WRONG+' points. Flip another tile or try again.';tileView();const i=$('#tgin');if(i)i.focus()}};
+const go=()=>{const iv=$('#tgin'),v=tNorm(iv.value);if(!v)return;tSure=false;if((iv.dataset.tk&&iv.dataset.tk===TILES.stock)||TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();winShow(st.s,()=>{award();tileView();const c=$('#tile .tres');if(c)c.classList.add('in');window.scrollTo(0,0)})}else{st.w++;save();tMsg='Not it. -'+TILE_WRONG+' points. Flip another tile or try again.';tileView();const i=$('#tgin');if(i)i.focus()}};
 $('#tgbtn').onclick=go;tSug($('#tgin'),$('#tgsug'),go);
 $('#tgup').onclick=()=>{if(!tSure){tSure=true;clearTimeout(tSureT);tSureT=setTimeout(()=>{tSure=false;if(!tDone())tileView()},4000);tileView();return}st.st='gave';st.s=0;tSure=false;save();award();tileView();window.scrollTo(0,0)}}
 else{const nm=TILES.names[0],won=st.st==='won',sc=won?st.s:0,tone=!won?'bad':sc>=70?'good':sc>=40?'warn':'bad',word=!won?'GAVE UP':sc>=90?'LEGEND':sc>=70?'GREAT':sc>=40?'NICE':'PHEW';
-el.innerHTML=`<div class="card tres"><div class="trl"><div class="qtag">Mystery stock \u00B7 ${won?'solved':'revealed'}</div><div class="trn">${esc(nm)}</div><div class="note">${won?`${st.f.length} tile${st.f.length===1?'':'s'} flipped${st.w?` \u00B7 ${st.w} wrong guess${st.w===1?'':'es'}`:''}`:'Full breakdown below'}</div></div><div class="trs ${tone}"><div class="num">${sc}<small>/100</small></div><div class="wd">${word}</div></div></div>`;
+el.innerHTML=`<div class="card tres"><div class="trl"><div class="qtag">Mystery stock \u00B7 ${won?'solved':'revealed'}</div><div class="trn">${esc(nm)}</div><div class="note">${won?`${st.f.length} tile${st.f.length===1?'':'s'} flipped${st.w?` \u00B7 ${st.w} wrong guess${st.w===1?'':'es'}`:''}`:'Full breakdown below'}</div></div><div class="trs ${tone}"><div class="num">${sc}<small>/100</small></div><div class="wd">${word}</div></div><div class="tpct" id="tpct"></div></div>`;if(window.onTileDone)window.onTileDone();
 if(tf)tf.innerHTML=`<details class="card"><summary><h2>All ${TILES.tiles.length} mystery facts</h2></summary>${TILES.tiles.map((t,i)=>`<div class="exp"><strong>${esc(t.k)}${st.f.includes(i)?' (flipped)':''}:</strong> ${esc(t.f)} ${t.src&&/^https:\/\//.test(t.src)?`<a href="${esc(t.src)}" target="_blank" rel="noopener" style="color:var(--acc)">source</a>`:''}</div>`).join('')}</details>`}
 updSub();tick();tFit(el)}
 function lab(){const p=+$('#lp').value,a=+$('#l50').value,b=+$('#l200').value,r=+$('#lr').value;const o=[];
@@ -734,6 +759,6 @@ $('#sbtn').onclick=fill;$('#sq').addEventListener('keydown',e=>{if(e.key==='Ente
 ['#lp','#l50','#l200','#lr'].forEach(i=>$(i).addEventListener('input',lab));
 lab();mainTabs();hud();badges();render();gymCard();pastCard();resolveAll();pastCard();render();lingo();gameView();scoreCard();tmView();tileView();
 </script>
-<script type="module" src="account.js?v=2"></script>
+<script type="module" src="account.js?v=3"></script>
 </body>
 </html>

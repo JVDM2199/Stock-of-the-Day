@@ -76,6 +76,18 @@ service cloud.firestore {
         && request.resource.data.at == request.time
         && hashing.sha256(request.resource.data.key).toHexString().lower() == id;
     }
+    // Anonymous scores for the other daily games ("time" is reserved for later use).
+    match /days/{day}/{game}/{id} {
+      allow read: if game in ['tiles', 'time'];
+      allow create: if game in ['tiles', 'time']
+        && recent(day)
+        && id.matches('^[0-9a-f]{32}$')
+        && request.resource.data.keys().hasOnly(['score', 'at'])
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 100
+        && request.resource.data.at == request.time;
+    }
     match /weeks/{week}/scores/{uid} {
       allow read: if true;
       allow create: if me(uid) && totalShape() && inWeek(week) && addsOneDay(uid, 0, 0);

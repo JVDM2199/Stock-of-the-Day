@@ -86,6 +86,23 @@ catch(e){console.warn('guest score',e&&e.code)}posting=false}
 /* signing in replaces the anonymous score with the named one, so nobody is counted twice */
 async function claimGuest(){const g=readGuest();if(!g||!U||M.sub!==day)return;
 try{await F.setDoc(F.doc(guests(),g.id),{score:-1,key:g.key,at:F.serverTimestamp()});localStorage.removeItem(GK);cache={};board()}catch(e){console.warn('guest claim',e&&e.code)}}
+/* mystery stock: every finished game adds one anonymous score, so the result can show a percentile.
+   The "counted" mark (p) lives in the saved progress, so a second device does not add another. */
+const tiles=()=>F.collection(db,'days',TILES.id,'tiles');
+let tReady=false,tBusy=false,tRes=null;
+const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+async function tilePct(){const st=tOn()&&tSt();if(!live||!tReady||!st||!st.st)return;const k=tKey()+st.s;
+if(tRes&&tRes.k===k&&Date.now()-tRes.t<60000){drawPct();return}if(tBusy)return;tBusy=true;
+try{if(!st.p){const id=hex(crypto.getRandomValues(new Uint8Array(16)));await F.setDoc(F.doc(tiles(),id),{score:st.s,at:F.serverTimestamp()});const now=tSt();if(now.st){now.p=1;save()}}
+const c=async(...q)=>(await F.getCount(F.query(tiles(),...q))).data().count,[n,hi,lo]=await Promise.all([c(),c(F.where('score','>',st.s)),c(F.where('score','<',st.s))]);tRes={k,t:Date.now(),n,hi,lo,won:st.st==='won'};drawPct()}
+catch(e){console.warn('tile score',e&&e.code)}tBusy=false}
+/* percentile rank: everyone you beat, plus half of those you tied */
+function drawPct(){const el=$('#tpct'),r=tRes;if(!el||!r)return;const others=r.n-1,ppl=r.n.toLocaleString('en-US')+' players';
+if(!r.won){el.innerHTML=others>0?`<b>${r.hi} of ${ppl}</b> solved it today`:'You are the first player to finish today.';return}
+if(others<1){el.innerHTML='<b>First player to finish today!</b><div class="note">Check back later to see how your score holds up.</div>';return}
+const p=Math.max(1,Math.min(99,Math.round(100*(r.lo+(others-r.hi-r.lo)/2)/others)));
+el.innerHTML=r.hi===0?`<b>${others-r.lo>0?'Tied for the top score today':'Top score today!'}</b> <span class="note">out of ${ppl}</span><div class="trk"><span style="width:100%"></span></div>`:`<b>${ord(p)} percentile</b> today <span class="note">out of ${ppl}</span><div class="trk"><span style="width:${p}%"></span></div>`}
+window.onTileDone=()=>{tilePct()};
 const TABS={day:['Today',()=>F.collection(db,'days',day,'scores')],week:['This week',()=>F.collection(db,'weeks',week,'scores')],all:['All time',()=>F.collection(db,'players')]};
 async function load(t){const c=cache[t];if(c&&Date.now()-c.t<60000)return c;const col=TABS[t][1](),cnt=async(...q)=>(await F.getCount(F.query(col,...q))).data().count;
 const gq=t==='day',gcnt=async(...q)=>gq?(await F.getCount(F.query(guests(),...q))).data().count:0;let gn=0;try{gn=await gcnt(F.where('score','>=',0))}catch(e){gn=null}
@@ -158,4 +175,4 @@ await leave()}
 /* ---------- start: show nothing unless the leaderboard can be read ---------- */
 try{await F.getDocs(F.query(TABS.day[1](),F.limit(1)));live=true}catch(e){console.info('Accounts are not switched on yet.',e&&e.code)}
 if(live){boardGuest=myScore()!==null;paint();
-Au.onAuthStateChanged(auth,async u=>{if(u&&U&&u.uid===U.uid)return;U=u;known=true;cache={};paint();if(u)await sync();else await postGuest();board()})}
+Au.onAuthStateChanged(auth,async u=>{if(u&&U&&u.uid===U.uid)return;U=u;known=true;cache={};paint();if(u)await sync();else await postGuest();board();tReady=true;tilePct()})}
