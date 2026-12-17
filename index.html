@@ -189,6 +189,8 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .bank .bv{font-size:1.15rem;margin:2px 0}
 .bank .qtag{margin:0 0 4px}
 .callout{margin:10px 0 0;padding:10px 12px;border:2px dashed var(--warn);color:var(--warn);font:600 .85rem/1.4 "Inter",system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#tgin{font-size:.8rem;padding-left:10px;padding-right:10px}
+#tgin::placeholder{font-size:.8rem}
 </style>
 </head>
 <body>
@@ -196,7 +198,7 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div></div>
 <div class="sub" id="hsub">Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.</div>
-<div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="game">Daily game</button><button class="mt" role="tab" data-p="time">Time machine</button><button class="mt" role="tab" data-p="stock">Stock of the day</button></div>
+<div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="game">Daily game</button><button class="mt" role="tab" data-p="stock">Stock of the day</button><button class="mt" role="tab" data-p="time">Time machine</button></div>
 
 <section id="p-game">
 <div id="game"></div>
