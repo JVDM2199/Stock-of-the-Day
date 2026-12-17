@@ -27,7 +27,7 @@ h3{font-size:.95rem;margin:0}
 .sub{color:var(--mute);font-size:.88rem}
 .ticker{overflow:hidden;border-bottom:3px solid var(--line);background:var(--sh);margin:0 -14px;padding:7px 0;white-space:nowrap}
 .ticker div{display:inline-block;animation:tick 40s linear infinite;font:700 .78rem "IBM Plex Mono",monospace;color:var(--good)}
-.ticker b{color:var(--warn)}
+.ticker b{color:var(--warn)}.ticker .u{color:var(--good)}.ticker .d{color:var(--bad)}.ticker i{font-style:normal;color:var(--mute);margin:0 14px}
 @keyframes tick{to{transform:translateX(-50%)}}
 .tabs{display:flex;gap:10px;margin:16px 0}
 .tabs[hidden]{display:none}
@@ -424,7 +424,22 @@ const BADGES=[
 function touch(){const t=T();if(G.last===t)return;G.streak=(G.last&&G.last>=prevWD())?(G.streak||0)+1:1;G.last=t}
 function award(){touch();BADGES.forEach(b=>{if(!G.badges[b.id]&&b.t()){G.badges[b.id]=1;toast('Badge unlocked: '+b.n)}});save();hud();badges()}
 function hud(){tick();$('#hud').innerHTML=`<div><strong>${G.streak||0}</strong> day streak</div>`}
-function tick(){const it=(tDone()?STOCKS.map(s=>`${s.id} $${s.px} <b>${s.pxDate}</b>`):['MYSTERY STOCK <b>???</b>']).concat(['STREAK <b>'+(G.streak||0)+'</b>']),l=it.join('  \u25C6  ')+'  \u25C6  ';$('#tick').innerHTML=l+l}
+/* ticker: a loop of today's facts and the player's own stats, repeated so it never runs out of text */
+function tickItems(){const it=[],pc=(a,b)=>{const v=(a/b-1)*100;return `<span class="${v>=0?'u':'d'}">${v>=0?'\u25B2 +':'\u25BC '}${v.toFixed(1)}%</span>`};
+if(tDone())STOCKS.forEach(s=>{const h=s.hist;it.push(`${s.id} $${s.px}${h&&h.length>1?' '+pc(h[h.length-1][1],h[h.length-2][1]):''} <b>${s.pxDate}</b>`)});else it.push('MYSTERY STOCK <b>???</b>');
+it.push('STREAK <b>'+(G.streak||0)+(G.streak===1?' DAY':' DAYS')+'</b>');
+const g=G.games&&G.games[gid];it.push(g&&g.done?`TODAY'S TRIVIA <b>${g.tot}/${g.mx}</b>`:'TRIVIA <b>5 NEW QUESTIONS</b>');
+const L=gameList();if(L.length>1)it.push(`BEST TRIVIA <b>${Math.max(...L.map(x=>x.tot))}</b>`);
+try{const b=bank();if(b.claim)it.push(`TIME MACHINE <b>$${b.bal.toLocaleString('en-US')}</b>`)}catch(e){}
+PAST.forEach(p=>{if(p.after!=null)it.push(`${p.id} ${pc(p.after,p.px)} <b>${fmtD(p.target).replace(/^\w+, /,'').toUpperCase()}</b>`)});
+if(G.pt)it.push(`CALLS RIGHT <b>${G.pc}/${G.pt}</b>`);
+const nb=BADGES.filter(x=>G.badges[x.id]).length;if(nb)it.push(`BADGES <b>${nb}/${BADGES.length}</b>`);
+(window.sotdTickX||[]).forEach(x=>it.push(x));return it}
+let tickW=0;
+function tick(){const el=$('#tick');if(!el)return;const one=tickItems().map(x=>x+'<i>\u25C6</i>').join('');el.innerHTML=one;
+const w=el.scrollWidth||1,box=el.parentNode.clientWidth||innerWidth,k=Math.max(1,Math.ceil(box/w));el.innerHTML=one.repeat(k*2);
+tickW=w*k;el.style.animationDuration=Math.max(20,tickW/30)+'s'}
+addEventListener('resize',()=>{clearTimeout(tick.t);tick.t=setTimeout(tick,250)});
 function badges(){$('#badges').innerHTML=BADGES.map(b=>`<div class="bd ${G.badges[b.id]?'':'off'}"><b>${b.n}</b>${b.d}</div>`).join('')}
 
 function ladder(L){const w=640,h=300,pad=24,mn=Math.min(...L.map(x=>x.v))-20,mx=Math.max(...L.map(x=>x.v))+20;

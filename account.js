@@ -118,6 +118,7 @@ const head=`<h2>Leaderboard</h2><div class="lbt" role="tablist">${Object.entries
 const draw=h=>{el.innerHTML=`<div class="card">${head}${h}</div>`;el.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>{tab=b.dataset.lb;board()});const s=el.querySelector('[data-in]');if(s)s.onclick=()=>openAcct()};
 if(!cache[t])draw('<div class="note" style="margin-top:12px">Loading scores...</div>');
 let r;try{r=await load(t)}catch(e){if(t===tab)draw('<div class="note" style="margin-top:12px">Could not load scores right now. Tap a tab to try again.</div>');return}
+if(t==='day'&&r.n){window.sotdTickX=[`PLAYERS TODAY <b>${r.n}</b>`];if(window.tick)tick()}
 if(t!==tab)return;const m=r.mine,when={day:'today',week:'this week',all:'overall'}[t],ppl=r.n===1?'1 player':r.n+' players';let rk=0,prev=null;
 const row=(p,k,you)=>`<li class="${you?'me':''}"><span class="md">${medal(k)}</span><span class="nm">${esc(p.name)}${you?' <span class="chip">You</span>':''}</span><strong>${p.score.toLocaleString('en-US')}</strong>${t==='day'?'':`<span class="note gm">${p.games} game${p.games===1?'':'s'}</span>`}</li>`;
 const rows=r.top.map((p,i)=>{if(p.score!==prev){rk=i+1;prev=p.score}return row(p,rk,U&&p.id===U.uid)}).join('');
