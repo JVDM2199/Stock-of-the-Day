@@ -170,6 +170,14 @@ section[hidden]{display:none}
 .sg{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:500 .9rem/1.3 "Inter",system-ui,sans-serif;cursor:pointer}
 .sg small{font:.55rem/1 "Press Start 2P","Courier New",monospace;color:var(--acc);flex:none}
 .sg.on,.sg:hover{background:var(--chip)}
+.tres{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.tres .trn{font:700 1.15rem/1.2 "Inter",system-ui,sans-serif;margin:2px 0}
+.tres .qtag{margin:0}
+.trs{text-align:right;flex:none}
+.trs .num{font:2rem/1 "Press Start 2P","Courier New",monospace;text-shadow:3px 3px 0 var(--sh)}
+.trs .num small{font-size:.7rem;opacity:.7;margin-left:2px}
+.trs .wd{font:.55rem/1 "Press Start 2P","Courier New",monospace;margin-top:8px;letter-spacing:.05em}
+.trs.good{color:var(--good)}.trs.warn{color:var(--warn)}.trs.bad{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -212,6 +220,7 @@ section[hidden]{display:none}
 
 </div></details>
 </div>
+<div id="tfacts"></div>
 </section>
 
 
@@ -606,7 +615,7 @@ let g=`<div class="tg" style="--n:${cats.length}">`+cats.map(c=>`<div class="th"
 for(let r=0;r<rows;r++)cats.forEach(c=>{const i=c.i[r];if(i===undefined){g+='<div></div>';return}const on=st.f.includes(i);
 g+=`<${on?'div':'button'} class="tl${on?' flip':''}" data-ti="${i}" aria-label="${on?'Flipped tile':'Flip tile'}"><span class="fi"><span class="ff"></span><span class="fb">${on?esc(tMask(TILES.tiles[i].f)):''}</span></span></${on?'div':'button'}>`});
 return g+'</div>'}
-function tileView(){const el=$('#tile'),body=$('#sbody');if(!el||!body)return;
+function tileView(){const el=$('#tile'),body=$('#sbody'),tf=$('#tfacts');if(tf)tf.innerHTML='';if(!el||!body)return;
 if(!tOn()){el.innerHTML='';body.hidden=false;updSub();tick();return}
 const st=tSt(),done=!!st.st,left=tScore(st);body.hidden=!done;
 if(!done){el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 flip tiles, guess the company</div><div class="row" style="align-items:center;gap:14px"><div><div class="note">Points</div><div class="pts">${left}</div></div><div class="note" style="flex:1">Each tile you flip costs ${TILE_COST} points and a wrong guess costs ${TILE_WRONG}. Solve it and you keep at least ${TILE_MIN}. Giving up scores 0.</div></div>
@@ -618,9 +627,9 @@ el.querySelectorAll('button.tl').forEach(b=>b.onclick=()=>{const i=+b.dataset.ti
 const go=()=>{const iv=$('#tgin'),v=tNorm(iv.value);if(!v)return;tSure=false;if((iv.dataset.tk&&iv.dataset.tk===TILES.stock)||TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();award();tileView();window.scrollTo(0,0)}else{st.w++;save();tMsg='Not it. -'+TILE_WRONG+' points. Flip another tile or try again.';tileView();const i=$('#tgin');if(i)i.focus()}};
 $('#tgbtn').onclick=go;tSug($('#tgin'),$('#tgsug'),go);
 $('#tgup').onclick=()=>{if(!tSure){tSure=true;clearTimeout(tSureT);tSureT=setTimeout(()=>{tSure=false;if(!tDone())tileView()},4000);tileView();return}st.st='gave';st.s=0;tSure=false;save();award();tileView();window.scrollTo(0,0)}}
-else{const nm=TILES.names[0],won=st.st==='won';
-el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 ${won?'solved':'revealed'}</div><div class="qq">${won?'You got it! ':'The mystery company was '}${esc(nm)}${won?'.':'.'}</div><p>${won?`Score: <strong>${st.s}</strong> / 100 (${st.f.length} tile${st.f.length===1?'':'s'} flipped${st.w?', '+st.w+' wrong guess'+(st.w===1?'':'es'):''}).`:'Better luck tomorrow. Here is the full breakdown below.'}</p>
-<details><summary>All ${TILES.tiles.length} facts</summary>${TILES.tiles.map((t,i)=>`<div class="exp"><strong>${esc(t.k)}${st.f.includes(i)?' (flipped)':''}:</strong> ${esc(t.f)} ${t.src&&/^https:\/\//.test(t.src)?`<a href="${esc(t.src)}" target="_blank" rel="noopener" style="color:var(--acc)">source</a>`:''}</div>`).join('')}</details></div>`}
+else{const nm=TILES.names[0],won=st.st==='won',sc=won?st.s:0,tone=!won?'bad':sc>=70?'good':sc>=40?'warn':'bad',word=!won?'GAVE UP':sc>=90?'LEGEND':sc>=70?'GREAT':sc>=40?'NICE':'PHEW';
+el.innerHTML=`<div class="card tres"><div class="trl"><div class="qtag">Mystery stock \u00B7 ${won?'solved':'revealed'}</div><div class="trn">${esc(nm)}</div><div class="note">${won?`${st.f.length} tile${st.f.length===1?'':'s'} flipped${st.w?` \u00B7 ${st.w} wrong guess${st.w===1?'':'es'}`:''}`:'Full breakdown below'}</div></div><div class="trs ${tone}"><div class="num">${sc}<small>/100</small></div><div class="wd">${word}</div></div></div>`;
+if(tf)tf.innerHTML=`<details class="card"><summary><h2>All ${TILES.tiles.length} mystery facts</h2></summary>${TILES.tiles.map((t,i)=>`<div class="exp"><strong>${esc(t.k)}${st.f.includes(i)?' (flipped)':''}:</strong> ${esc(t.f)} ${t.src&&/^https:\/\//.test(t.src)?`<a href="${esc(t.src)}" target="_blank" rel="noopener" style="color:var(--acc)">source</a>`:''}</div>`).join('')}</details>`}
 updSub();tick();tFit(el)}
 function lab(){const p=+$('#lp').value,a=+$('#l50').value,b=+$('#l200').value,r=+$('#lr').value;const o=[];
 if(p>a&&p>b)o.push('Price is above both averages: <strong class="good">uptrend structure</strong>.');else if(p<a&&p<b)o.push('Price is below both averages: <strong class="bad">downtrend structure</strong>.');else o.push('Price is between the two averages: <strong class="warn">mixed or transitioning</strong>.');
