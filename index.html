@@ -183,7 +183,7 @@ section[hidden]{display:none}
 .acct{border:2px dashed var(--acc);padding:8px 10px;margin:8px 0;font-size:.92rem;line-height:1.4}
 .stk{flex:1 1 70px;padding:8px 4px;border:3px solid var(--line);background:var(--chip);color:var(--ink);font:.58rem/1.4 "Press Start 2P","Courier New",monospace;cursor:pointer;text-align:center}
 .stk small{display:block;margin-top:4px;color:var(--acc)}
-.stk.on{border-color:var(--good);box-shadow:0 0 0 2px var(--good) inset}
+.stk.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--chip))}
 button.opt:disabled{opacity:.45;cursor:not-allowed}
 .bank{padding:10px 14px}
 .bank .bv{font-size:1.15rem;margin:2px 0}
@@ -214,7 +214,7 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .cl:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
 .cl[aria-disabled=true]{opacity:.72;box-shadow:none}
 .nudge{animation:ndg .5s ease-out 2}@keyframes ndg{50%{transform:scale(1.04);box-shadow:0 0 26px var(--warn)}}
-.gobar{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:4px solid;border-image:linear-gradient(90deg,var(--good) 33.3%,var(--ink) 33.3% 66.6%,var(--bad) 66.6%) 1;box-shadow:0 -8px 24px rgba(0,0,0,.55);transition:transform .25s}
+.gobar{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:3px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.55);transition:transform .25s}
 .gobar.off{transform:translateY(110%);visibility:hidden}
 .gobar div{max-width:752px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.gobar strong{line-height:1.3}.gobar .go{flex:none}
 /* rank it: drag and drop */
