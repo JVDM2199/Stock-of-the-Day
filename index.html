@@ -154,6 +154,17 @@ section[hidden]{display:none}
 .clues{display:grid;gap:8px;margin:4px 0 12px}
 .clue{border:2px solid var(--acc);padding:8px 10px;font:500 .92rem/1.4 "Inter",system-ui,sans-serif;background:var(--card)}
 .clue small{display:block;font:.5rem/1.4 "Press Start 2P","Courier New",monospace;color:var(--acc);text-transform:uppercase;margin-bottom:4px}
+/* flip tiles */
+.tl{perspective:700px;border:0;background:none;padding:0;box-shadow:none;min-height:0;height:132px;display:block;cursor:pointer;color:inherit;opacity:1}
+.tl:active{transform:none;box-shadow:none}
+.tl .fi{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.3,.7,.3,1)}
+.tl.flip .fi{transform:rotateY(180deg)}
+.tl .ff,.tl .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
+.tl .ff{border:3px solid var(--line);background:repeating-linear-gradient(45deg,var(--chip) 0 6px,rgba(255,255,255,.04) 6px 12px);box-shadow:3px 3px 0 var(--sh)}
+.tl .fb{transform:rotateY(180deg);border:2px solid var(--acc);background:var(--card);padding:4px;text-align:center;font:500 .62rem/1.25 "Inter",system-ui,sans-serif;text-transform:none;color:var(--ink);overflow:hidden}
+.tl.flip{cursor:default}
+@media(min-width:560px){.tl{height:116px}.tl .fb{font-size:.82rem;padding:8px;line-height:1.3}}
+@media(prefers-reduced-motion:reduce){.tl .fi{transition:none}}
 </style>
 </head>
 <body>
@@ -554,37 +565,37 @@ if(r){h+=fbInvest(q,r,'')+`<details class="card"><summary><h2>What you were show
 else{h+=`<div class="card" data-ti="${i}"><div class="qtag">Today's scenario \u00B7 100 pts</div><div class="qq">${esc(q.q)}</div><div class="note">${esc(q.ctx||'')}</div>${tmInfo(q)}<h3 style="margin-top:14px">Your call</h3>`+['Buy and hold','Skip it','Short it (bet on a fall)'].map((o,j)=>`<button class="opt" data-ti="${i}" data-oi="${j}">${o}</button>`).join('')+`<div class="note" style="margin-top:6px">Hindsight game, not advice. Past results do not predict the future.</div></div>`}});
 el.innerHTML=h;
 el.querySelectorAll('button.opt[data-ti]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.ti],x=+b.dataset.oi,s=scoreQ(q,x);G.tm[tmKey(q)]={s,x};award();save();tmView();hud()})}
-const TILE_GAME=true,TILE_COST=6,TILE_WRONG=5;
+const TILE_GAME=true,TILE_COST=8,TILE_WRONG=4,TILE_MIN=10;
 function tOn(){return TILE_GAME&&typeof TILES!=='undefined'&&TILES.tiles&&TILES.tiles.length>=6&&STOCKS[0]&&TILES.stock===STOCKS[0].id}
 function tKey(){return TILES.id+':'+TILES.stock}
 function tSt(){G.tl=G.tl||{};return G.tl[tKey()]||(G.tl[tKey()]={f:[],w:0,st:null,s:0})}
 function tDone(){return !tOn()||!!tSt().st}
-function tScore(st){return Math.max(0,100-TILE_COST*st.f.length-TILE_WRONG*st.w)}
+function tScore(st){return Math.max(TILE_MIN,100-TILE_COST*st.f.length-TILE_WRONG*st.w)}
 function tNorm(s){return String(s).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['inc','corp','corporation','company','co','ltd','plc','holdings','the','group'].includes(w)).join('')}
 function tMask(t){let o=String(t);TILES.names.forEach(n=>{if(n.length>2)o=o.replace(new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'\u2588\u2588\u2588\u2588\u2588')});return o}
 let tMsg='',tSure=false,tSureT=0;
+function tFit(r){(r||document).querySelectorAll('.tl .fb').forEach(e=>{if(!e.textContent)return;e.style.fontSize='';let s=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollHeight>e.clientHeight+1&&s>7&&n++<20){s-=.5;e.style.fontSize=s+'px'}})}
 function tBoard(st){const cats=[];TILES.tiles.forEach((t,i)=>{let c=cats.find(x=>x.n===(t.c||'Facts'));if(!c)cats.push(c={n:t.c||'Facts',i:[]});c.i.push(i)});const rows=Math.max(...cats.map(c=>c.i.length));
 let g=`<div class="tg" style="--n:${cats.length}">`+cats.map(c=>`<div class="th">${esc(c.n)}</div>`).join('');
-for(let r=0;r<rows;r++)cats.forEach(c=>{const i=c.i[r];g+=i===undefined?'<div></div>':st.f.includes(i)?'<div class="tl fl" aria-label="flipped"></div>':`<button class="tl" data-ti="${i}" aria-label="Flip tile"></button>`});
-g+='</div>';
-if(st.f.length)g+=`<div class="clues">${st.f.map(i=>`<div class="clue"><small>${esc(TILES.tiles[i].c||'')}</small>${esc(tMask(TILES.tiles[i].f))}</div>`).join('')}</div>`;
-return g}
+for(let r=0;r<rows;r++)cats.forEach(c=>{const i=c.i[r];if(i===undefined){g+='<div></div>';return}const on=st.f.includes(i);
+g+=`<${on?'div':'button'} class="tl${on?' flip':''}" data-ti="${i}" aria-label="${on?'Flipped tile':'Flip tile'}"><span class="fi"><span class="ff"></span><span class="fb">${on?esc(tMask(TILES.tiles[i].f)):''}</span></span></${on?'div':'button'}>`});
+return g+'</div>'}
 function tileView(){const el=$('#tile'),body=$('#sbody');if(!el||!body)return;
 if(!tOn()){el.innerHTML='';body.hidden=false;updSub();tick();return}
 const st=tSt(),done=!!st.st,left=tScore(st);body.hidden=!done;
-if(!done){el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 flip tiles, guess the company</div><div class="row" style="align-items:center;gap:14px"><div><div class="note">Points left</div><div class="pts">${left}</div></div><div class="note" style="flex:1">Each tile you flip costs ${TILE_COST} points. A wrong guess costs ${TILE_WRONG}. Solve it to unlock today's full stock breakdown.</div></div>
+if(!done){el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 flip tiles, guess the company</div><div class="row" style="align-items:center;gap:14px"><div><div class="note">Points</div><div class="pts">${left}</div></div><div class="note" style="flex:1">Each tile you flip costs ${TILE_COST} points and a wrong guess costs ${TILE_WRONG}. Solve it and you keep at least ${TILE_MIN}. Giving up scores 0.</div></div>
 ${tBoard(st)}
 <div class="row" style="gap:8px"><input id="tgin" type="text" placeholder="Type the company name or ticker" autocomplete="off" style="flex:1"><button class="go" id="tgbtn">Guess</button></div>
 <div class="note" id="tgmsg" style="margin-top:6px">${esc(tMsg)}</div>
 <div style="margin-top:10px"><button class="flag" id="tgup">${tSure?'Tap again to give up':'\u{1F6A9} Give up'}</button></div></div>`;
-el.querySelectorAll('button.tl').forEach(b=>b.onclick=()=>{tMsg='';tSure=false;st.f.push(+b.dataset.ti);save();tileView()});
+el.querySelectorAll('button.tl').forEach(b=>b.onclick=()=>{const i=+b.dataset.ti;if(st.f.includes(i))return;tMsg='';tSure=false;st.f.push(i);save();b.querySelector('.fb').textContent=tMask(TILES.tiles[i].f);tFit(b);b.getBoundingClientRect();b.classList.add('flip');b.setAttribute('aria-label','Flipped tile');b.disabled=true;const pt=$('#tile .pts');if(pt)pt.textContent=tScore(st);const m=$('#tgmsg');if(m)m.textContent='';const u=$('#tgup');if(u)u.textContent='\u{1F6A9} Give up'});
 const go=()=>{const v=tNorm($('#tgin').value);if(!v)return;tSure=false;if(TILES.names.some(n=>tNorm(n)===v)){st.st='won';st.s=tScore(st);tMsg='';save();award();tileView();window.scrollTo(0,0)}else{st.w++;save();tMsg='Not it. -'+TILE_WRONG+' points. Flip another tile or try again.';tileView();const i=$('#tgin');if(i)i.focus()}};
 $('#tgbtn').onclick=go;$('#tgin').onkeydown=e=>{if(e.key==='Enter')go()};
 $('#tgup').onclick=()=>{if(!tSure){tSure=true;clearTimeout(tSureT);tSureT=setTimeout(()=>{tSure=false;if(!tDone())tileView()},4000);tileView();return}st.st='gave';st.s=0;tSure=false;save();award();tileView();window.scrollTo(0,0)}}
 else{const nm=TILES.names[0],won=st.st==='won';
 el.innerHTML=`<div class="card"><div class="qtag">Mystery stock \u00B7 ${won?'solved':'revealed'}</div><div class="qq">${won?'You got it! ':'The mystery company was '}${esc(nm)}${won?'.':'.'}</div><p>${won?`Score: <strong>${st.s}</strong> / 100 (${st.f.length} tile${st.f.length===1?'':'s'} flipped${st.w?', '+st.w+' wrong guess'+(st.w===1?'':'es'):''}).`:'Better luck tomorrow. Here is the full breakdown below.'}</p>
 <details><summary>All ${TILES.tiles.length} facts</summary>${TILES.tiles.map((t,i)=>`<div class="exp"><strong>${esc(t.k)}${st.f.includes(i)?' (flipped)':''}:</strong> ${esc(t.f)} ${t.src&&/^https:\/\//.test(t.src)?`<a href="${esc(t.src)}" target="_blank" rel="noopener" style="color:var(--acc)">source</a>`:''}</div>`).join('')}</details></div>`}
-updSub();tick()}
+updSub();tick();tFit(el)}
 function lab(){const p=+$('#lp').value,a=+$('#l50').value,b=+$('#l200').value,r=+$('#lr').value;const o=[];
 if(p>a&&p>b)o.push('Price is above both averages: <strong class="good">uptrend structure</strong>.');else if(p<a&&p<b)o.push('Price is below both averages: <strong class="bad">downtrend structure</strong>.');else o.push('Price is between the two averages: <strong class="warn">mixed or transitioning</strong>.');
 o.push(a>b?'50-day is above the 200-day (golden-cross territory): longer-term momentum is positive.':'50-day is below the 200-day (death-cross territory): longer-term momentum is weak.');
