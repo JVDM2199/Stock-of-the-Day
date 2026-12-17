@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    function okName(n) { return n is string && n.matches('^[A-Za-z0-9][A-Za-z0-9 _-]{1,14}[A-Za-z0-9]$'); }
+    function toDate(s) { return timestamp.date(int(s.split('-')[0]), int(s.split('-')[1]), int(s.split('-')[2])); }
+    function isDay(s) { return s is string && s.matches('^20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]$'); }
+    // Only the current game can be posted (a few days allowed for weekends and holidays).
+    function recent(s) {
+      return isDay(s)
+        && toDate(s) < request.time + duration.value(1, 'd')
+        && toDate(s) > request.time - duration.value(6, 'd');
+    }
+    function playerPath(uid) { return /databases/$(db)/documents/players/$(uid); }
+    function dayPath(day, uid) { return /databases/$(db)/documents/days/$(day)/scores/$(uid); }
+    function onlyName() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && okName(request.resource.data.name);
+    }
+    // A total may only grow by the score posted for that day, in the same save, once per day.
+    function totalShape() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'score', 'games', 'last'])
+        && okName(d.name) && d.score is int && d.games is int && recent(d.last);
+    }
+    function addsOneDay(uid, oldScore, oldGames) {
+      let d = request.resource.data;
+      return !exists(dayPath(d.last, uid))
+        && d.games == oldGames + 1
+        && d.score == oldScore + getAfter(dayPath(d.last, uid)).data.score;
+    }
+
+    // Private progress: only the owner can see or change it.
+    match /users/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['data', 'name', 'rev', 'at'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 400000
+        && okName(request.resource.data.name)
+        && request.resource.data.rev is int
+        && request.resource.data.at == request.time;
+    }
+
+    // Public leaderboards: nickname and score only.
+    match /days/{day}/scores/{uid} {
+      allow read: if true;
+      allow create: if me(uid) && recent(day)
+        && request.resource.data.keys().hasOnly(['name', 'score', 'at'])
+        && okName(request.resource.data.name)
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 500
+        && request.resource.data.at == request.time
+        && getAfter(playerPath(uid)).data.last == day;
+      allow update: if me(uid) && onlyName();
+      allow delete: if me(uid) && !existsAfter(playerPath(uid));
+    }
+    match /weeks/{week}/scores/{uid} {
+      allow read: if true;
+      allow create: if me(uid) && totalShape() && inWeek(week) && addsOneDay(uid, 0, 0);
+      allow update: if me(uid) && (onlyName()
+        || (totalShape() && inWeek(week) && request.resource.data.last > resource.data.last
+          && addsOneDay(uid, resource.data.score, resource.data.games)));
+      allow delete: if me(uid) && !existsAfter(playerPath(uid));
+      function inWeek(w) {
+        return isDay(w) && toDate(w).dayOfWeek() == 1
+          && toDate(request.resource.data.last) >= toDate(w)
+          && toDate(request.resource.data.last) < toDate(w) + duration.value(7, 'd');
+      }
+    }
+    match /players/{uid} {
+      allow read: if true;
+      allow create: if me(uid) && totalShape() && addsOneDay(uid, 0, 0);
+      allow update: if me(uid) && (onlyName()
+        || (totalShape() && request.resource.data.last > resource.data.last
+          && addsOneDay(uid, resource.data.score, resource.data.games)));
+      allow delete: if me(uid);
+    }
+  }
+}
