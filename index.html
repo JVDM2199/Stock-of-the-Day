@@ -215,11 +215,11 @@ const PAST=[
 ];
 /*PAST_END*/
 /*DAILY_START*/
-const DAILY={id:'2026-12-16',theme:'Who is really biggest? Revenue edition',q:[
+const DAILY={id:'2026-12-16',theme:'Revenue giants and a trip back in time',q:[
 {t:'multi',q:'Pick the FIVE of these nine companies that rank in the top 10 of the 2026 Fortune Global 500 by revenue.',items:['Amazon','Walmart','UnitedHealth Group','Apple','Alphabet','Microsoft','Nvidia','Meta','Tesla'],pick:5,ans:[0,1,2,3,4],e:'The top 10 is Amazon, Walmart, State Grid, UnitedHealth, Saudi Aramco, Apple, McKesson, Alphabet, CVS Health and China National Petroleum. Microsoft is 18th, Nvidia 28th, Meta 30th and Tesla 116th. Amazon passed Walmart for No. 1 this year.',src:'https://fortune.com/ranking/global500/2026/explore/'},
 {t:'num',q:'What was Microsoft\'s total revenue for fiscal 2026 (the year ended June 30, 2026), in billions of dollars?',a:331.8,pre:'$',suf:'B',e:'Microsoft reported $331.8 billion, up 18%. Azure alone passed $100 billion for the first time.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
 {t:'order',q:'Rank these five tech giants by revenue, highest first, using their ranks on the 2026 Fortune Global 500.',by:'Tap from highest revenue to lowest',items:['Apple','Alphabet','Microsoft','Nvidia','Meta'],vals:['#6','#8','#18','#28','#30'],e:'Apple and Alphabet each brought in over $400 billion. Nvidia jumped 38 spots this year on the AI chip boom.',src:'https://fortune.com/ranking/global500/2026/explore/'},
-{t:'chart',kind:'cross',e:''},
+{t:'invest',q:'It is December 30, 2022. Mystery company: a global athletic footwear and apparel brand. What would you have done with it, holding until early December 2026?',ctx:'The stock fell 29.4% during 2022 and closed the year at $114.14.',kpis:[{k:'Revenue (FY2022)',v:'$46.7B',d:'Up 5% from the year before'},{k:'Gross margin',v:'46.0%',d:'Up 1.2 points'},{k:'Net income',v:'$6.0B',d:'Up 6%'},{k:'EPS (diluted)',v:'$3.75',d:'Up 5%. P/E about 30x (derived)'},{k:'Direct-to-consumer sales',v:'$18.7B',d:'Up 14%, its fastest-growing channel'}],name:'Nike (NKE)',start:{date:'Dec 30, 2022',px:114.14},end:{date:'Dec 4, 2026',px:34.74},e:'Strong numbers in 2022 did not protect the stock: it fell about 70% as Nike faced weaker China sales, tariffs and margin pressure, and management guided to a revenue decline for fiscal 2027. A great business can still be a poor investment if the price already assumes the good news.',srcs:['https://old.statmuse.com/money/ask/nike+stock+price+in+2022','https://fool.com/investing/2026/12/06/should-you-avoid-nike-stock-even-down-80-from-its-peak','https://quartr.com/events/nike-inc-nke-q4-2022_QZYTOp9','https://www.asktraders.com/analysis/nike-shares-fall-8-6-in-a-month-after-investor-day-reversal/']},
 {t:'mc',q:'Microsoft said its Microsoft 365 Copilot AI assistant reached how many paid seats by the end of fiscal 2026?',o:['About 5 million','About 10 million','Over 30 million','About 60 million','Over 100 million'],a:2,e:'Microsoft reported more than 30 million paid Copilot seats. Investors watch seat growth to judge whether heavy AI spending is paying off.',src:'https://microsoft.com/investor/reports/ar26/index.html'}
 ]};
 /*DAILY_END*/
@@ -411,7 +411,7 @@ d.querySelector('.know').onclick=e=>{e.stopPropagation();G.lingo[x.t]=1;addXP(10
 document.querySelectorAll('#lingo [data-un]').forEach(b=>b.onclick=()=>{delete G.lingo[b.dataset.un];save();lingo()})}
 
 /* ---- Daily game ---- */
-const GT={multi:'Pick the group',mc:'Multiple choice',tf:'True / false',hl:'Higher / lower',num:'Number guess',order:'Rank it',chart:'Read the chart'};
+const GT={invest:'Time machine',multi:'Pick the group',mc:'Multiple choice',tf:'True / false',hl:'Higher / lower',num:'Number guess',order:'Rank it',chart:'Read the chart'};
 const SHARE_URL='https://jvdm2199.github.io/Stock-of-the-Day/';
 const gid=DAILY.id+':'+hashStr(JSON.stringify(DAILY.q)).toString(36);
 const gst=()=>G.games[gid]||(G.games[gid]={r:[]});
@@ -426,6 +426,7 @@ function rankOf(p){return p>=.9?'Hedge Fund Hero':p>=.75?'Sharp Analyst':p>=.55?
 function scoreQ(q,x){const m=qMax(q);
 if(q.t==='num'){const e=Math.abs(x-q.a)/Math.abs(q.a);return e<=.01?m:Math.round(m*Math.max(0,1-e/.5))}
 if(q.t==='order'){const n=q.items.length;let c=0,tp=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){tp++;if(x[i]<x[j])c++}return Math.round(m*Math.max(0,2*c/tp-1))}
+if(q.t==='invest'){const r=(q.end.px/q.start.px-1)*100,P=[r,0,-r];if(Math.abs(r)<5)return x===1?m:Math.round(m*.25);const mn=Math.min(...P),mx=Math.max(...P);return Math.round(m*(P[x]-mn)/(mx-mn))}
 if(q.t==='multi'){const c=x.filter(i=>q.ans.includes(i)).length;return Math.round(m*Math.pow(c/q.pick,2))}
 return x===q.a?m:0}
 let FB=null,OP=[];
@@ -439,10 +440,15 @@ $('#game').innerHTML=h;bindGame(Q,st);hud()}
 function qCard(q,i){let b='';
 if(q.t==='num')b=`<div class="numrow">${q.pre?`<span class="pre">${esc(q.pre)}</span>`:''}<input id="gnum" type="text" inputmode="decimal" placeholder="Type your guess" autocomplete="off">${q.suf?`<span class="pre">${esc(q.suf)}</span>`:''}</div><div style="margin-top:10px"><button class="go" id="glock">Lock it in</button></div><div class="note" style="margin-top:6px">Within 1% is full points. The farther off, the fewer points, down to zero at 50% off.</div>`;
 else if(q.t==='order'){const idx=shufIdx(q.items.length,hashStr(gid+':o'+i));b=`<div class="note">${esc(q.by||'Tap in order, first to last')}. Tap items in the order you think is right.</div>`+idx.map(j=>`<button class="opt" data-oi="${j}"><span class="n"></span>${esc(q.items[j])}</button>`).join('')+`<div class="row" style="margin-top:6px"><button class="go" id="glock" disabled>Lock it in</button><button class="rng" id="greset">Reset</button></div>`}
+else if(q.t==='invest'){b=`<div class="note">${esc(q.ctx||'')}</div><div class="grid" style="margin:10px 0">${q.kpis.map(m=>`<div class="m"><div class="k">${esc(m.k)}</div><div class="v">${esc(m.v)}</div><p>${esc(m.d||'')}</p></div>`).join('')}</div>`+['Buy and hold','Skip it','Short it (bet on a fall)'].map((o,j)=>`<button class="opt" data-oi="${j}">${o}</button>`).join('')+`<div class="note" style="margin-top:6px">A game of hindsight, not advice. Past results do not predict the future.</div>`}
 else if(q.t==='multi'){const idx=shufIdx(q.items.length,hashStr(gid+':m'+i));b=`<div class="note">Pick exactly ${q.pick}. Wrong picks cost you: random guessing scores low.</div>`+idx.map(j=>`<button class="opt" data-oi="${j}">${esc(q.items[j])}</button>`).join('')+`<div class="row" style="margin-top:6px"><button class="go" id="glock" disabled>Lock it in</button><button class="rng" id="greset">Reset</button></div>`}
 else{b=(q._g?chartSvg(q._g)+`<div class="leg"><span><i style="background:var(--ink)"></i>Price</span>${q._g.lines.map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')}</div>`:'')+q.o.map((o,j)=>`<button class="opt" data-oi="${j}">${esc(o)}</button>`).join('')}
 return `<div class="card"><div class="qtag">${GT[q.t]||'Question'} \u00B7 ${qMax(q)} pts</div><div class="qq">${esc(q.q)}</div>${b}</div>`}
-function fbCard(q,r,btn){const m=qMax(q),f=r.s/m;let ans='',you='',extra='';
+function fbInvest(q,r,btn){const m=qMax(q),f=r.s/m,ret=(q.end.px/q.start.px-1)*100,end$=Math.round(1000*q.end.px/q.start.px),gain=end$-1000,best=Math.abs(ret)<5?1:ret>0?0:2,names=['Buy and hold','Skip it','Short it'];
+const links=(q.srcs||(q.src?[q.src]:[])).filter(u=>typeof u==='string'&&u.startsWith('https://')).slice(0,4).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--acc)">Source ${i+1}</a>`).join(' \u00B7 ');
+const usd=v=>'$'+Math.abs(v).toLocaleString('en-US');
+return `<div class="card"><div class="verdict ${f>=.8?'good':f>=.4?'warn':'bad'}">${f>=.99?'Great call!':f>=.4?'Fair call.':'Tough one.'} +${r.s} pts</div><div class="qq">The mystery company was ${esc(q.name)}.</div><p><strong>You chose:</strong> ${names[r.x]} \u00B7 <strong>Best call:</strong> ${names[best]}</p><p>${esc(q.start.date)} close <strong>$${q.start.px}</strong> \u2192 ${esc(q.end.date)} close <strong>$${q.end.px}</strong>: <strong class="${ret>=0?'good':'bad'}">${ret>=0?'+':''}${ret.toFixed(1)}%</strong> (price only, dividends not included).</p><div class="grid" style="margin:8px 0"><div class="m"><div class="k">Buy and hold</div><div class="v ${gain>=0?'good':'bad'}">$1,000 \u2192 ${'$'+end$.toLocaleString('en-US')}</div></div><div class="m"><div class="k">Skip it</div><div class="v">$1,000 \u2192 $1,000</div></div><div class="m"><div class="k">Short it</div><div class="v ${gain<=0?'good':'bad'}">${gain<=0?'+':'-'}${usd(gain)}</div><p>before borrowing costs and fees</p></div></div><div class="exp">${esc(q.e)}${links?' '+links:''}</div><div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div></div>`}
+function fbCard(q,r,btn){if(q.t==='invest')return fbInvest(q,r,btn);const m=qMax(q),f=r.s/m;let ans='',you='',extra='';
 if(q.t==='num'){ans=fmtN(q,q.a);you=fmtN(q,r.x);const d=(r.x/q.a-1)*100;extra=Math.abs(d)<=1?'Bullseye!':`You were ${Math.abs(d).toFixed(1)}% ${d>0?'too high':'too low'}.`}
 else if(q.t==='order'){ans=q.items.map((x,i)=>`${i+1}. ${esc(x)}${q.vals?' ('+esc(q.vals[i])+')':''}`).join('<br>');you=r.x.map(j=>esc(q.items[j])).join(' \u2192 ')}
 else if(q.t==='multi'){ans=q.ans.map(i=>esc(q.items[i])).join(', ');you=r.x.map(i=>(q.ans.includes(i)?'\u2705 ':'\u274C ')+esc(q.items[i])).join(', ')}
