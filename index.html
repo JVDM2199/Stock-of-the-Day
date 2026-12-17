@@ -36,6 +36,11 @@ h3{font-size:.95rem;margin:0}
 .tab[aria-selected=true]{background:var(--acc);color:var(--onacc);border-color:var(--ink)}
 .card{background:var(--card);border:3px solid var(--line);padding:16px;margin:16px 0;box-shadow:5px 5px 0 var(--sh);position:relative}
 .card::after{content:"";position:absolute;left:-3px;top:-3px;width:10px;height:10px;background:var(--acc)}
+details.card{border-top:3px solid var(--line);padding:16px}
+details.card>summary{list-style:none;cursor:pointer}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{display:inline-block;margin:0}
+details.card[open]>summary h2::before{content:"\25BC  "}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--chip);border:2px solid var(--line);padding:4px 8px;font-size:.5rem;line-height:1.4;text-transform:uppercase;vertical-align:middle;margin-left:4px}
 .row .chip{margin-left:0}
@@ -76,7 +81,7 @@ label{font-size:.82rem;color:var(--mute);display:block;margin-top:8px}
 .note{font-size:.8rem;color:var(--mute)}
 svg text{fill:var(--ink);font:11px "IBM Plex Mono",monospace}
 #gym svg,#view svg{background:var(--bg);border:2px solid var(--line);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
-.hud{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:16px;background:var(--card)}
+.hud{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px}
 .hud strong.lv{font-size:.62rem;color:var(--warn);text-transform:uppercase}
 .hud div div:first-child{font-size:.85rem}
 .bar{height:16px;border:3px solid var(--line);background:var(--bg);margin-top:6px;overflow:hidden}
@@ -142,13 +147,12 @@ section[hidden]{display:none}
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div></div>
 <div class="sub">Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.</div>
-<div class="card hud" id="hud"></div>
 <div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="game">Daily game</button><button class="mt" role="tab" data-p="stock">Stock of the day</button><button class="mt" role="tab" data-p="train">Training</button></div>
 
 <section id="p-game">
 <div id="game"></div>
 <div id="score"></div>
-<div class="card"><h2>Levels and badges</h2><div id="badges" class="badges"></div></div>
+<details class="card" id="lvbox"><summary><h2>Levels, XP and badges</h2></summary><div class="hud" id="hud"></div><h3 style="margin-top:14px">Badges</h3><div id="badges" class="badges" style="margin-top:8px"></div></details>
 </section>
 
 <section id="p-stock" hidden>
@@ -278,7 +282,7 @@ function touch(){const t=T();if(G.last===t)return;G.streak=(G.last&&G.last>=prev
 function lvl(x){let i=0;LV.forEach((l,j)=>{if(x>=l[0])i=j});return i}
 function addXP(n,why){const before=lvl(G.xp);touch();G.xp+=n;const t=T();G.days[t]=(G.days[t]||0)+n;toast('+'+n+' XP '+why);const after=lvl(G.xp);if(after>before)toast('Level up: '+LV[after][1]+'!');BADGES.forEach(b=>{if(!G.badges[b.id]&&b.t()){G.badges[b.id]=1;toast('Badge unlocked: '+b.n)}});save();hud();badges()}
 function hud(){const x=G.xp,i=lvl(x),nx=LV[i+1],pct=nx?Math.round((x-LV[i][0])/(nx[0]-LV[i][0])*100):100,t=G.days[T()]||0,best=Math.max(0,...Object.values(G.days));
-tick(i);$('#hud').innerHTML=`<div style="flex:1;min-width:190px"><div><strong class="lv">${LV[i][1]}</strong> · ${x} XP${nx?' · '+(nx[0]-x)+' to '+nx[1]:''}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div><strong>${G.streak||0}</strong> day streak</div><div>Today <strong>${t}</strong> XP · Best day <strong>${best}</strong></div><div>Game <strong>${(G.games[gid]||{}).done?G.games[gid].tot+'/'+G.games[gid].mx:'not played'}</strong></div>`}
+tick(i);$('#hud').innerHTML=`<div style="flex:1;min-width:190px"><div><strong class="lv">${LV[i][1]}</strong> · ${x} XP${nx?' · '+(nx[0]-x)+' to '+nx[1]:''}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div><strong>${G.streak||0}</strong> day streak</div><div>Today <strong>${t}</strong> XP · Best day <strong>${best}</strong></div>`}
 function tick(i){const it=STOCKS.map(s=>`${s.id} $${s.px} <b>${s.pxDate}</b>`).concat(['LVL <b>'+LV[i][1].toUpperCase()+'</b>','XP <b>'+G.xp+'</b>','STREAK <b>'+(G.streak||0)+'</b>']),l=it.join('  \u25C6  ')+'  \u25C6  ';$('#tick').innerHTML=l+l}
 function badges(){$('#badges').innerHTML=BADGES.map(b=>`<div class="bd ${G.badges[b.id]?'':'off'}"><b>${b.n}</b>${b.d}</div>`).join('')}
 
