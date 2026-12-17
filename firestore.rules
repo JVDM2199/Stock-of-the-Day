@@ -57,6 +57,25 @@ service cloud.firestore {
       allow update: if me(uid) && onlyName();
       allow delete: if me(uid) && !existsAfter(playerPath(uid));
     }
+    // Anonymous guest scores, so the day's ranking covers everyone who played.
+    // The id is the SHA-256 of a secret the guest's browser keeps. Showing the secret
+    // withdraws the score (-1), which happens when that guest signs in the same day.
+    match /days/{day}/guests/{id} {
+      allow read: if true;
+      allow create: if recent(day)
+        && id.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['score', 'at'])
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 500
+        && request.resource.data.at == request.time;
+      allow update: if resource.data.score >= 0
+        && request.resource.data.keys().hasOnly(['score', 'at', 'key'])
+        && request.resource.data.score == -1
+        && request.resource.data.key is string
+        && request.resource.data.at == request.time
+        && hashing.sha256(request.resource.data.key).toHexString().lower() == id;
+    }
     match /weeks/{week}/scores/{uid} {
       allow read: if true;
       allow create: if me(uid) && totalShape() && inWeek(week) && addsOneDay(uid, 0, 0);

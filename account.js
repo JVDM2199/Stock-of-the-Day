@@ -21,7 +21,7 @@ const BAD=/(fuck|shit|cunt|nigg|fagg|bitch|whore|slut|rape|nazi|hitler|retard|pe
 const badName=n=>BAD.test(n.toLowerCase().replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'}[c])).replace(/[^a-z]/g,''));
 const randName=()=>['Bull','Bear','Ticker','Candle','Dividend','Trader'][Math.floor(Math.random()*6)]+' '+(1000+Math.floor(Math.random()*9000));
 const D=(...p)=>F.doc(db,...p);
-let U=null,live=false;
+let U=null,live=false,known=false;
 
 /* ---------- progress: put saved data on the page, and combine two copies ---------- */
 function adopt(o){if(stable(o)===stable(store))return;
@@ -58,9 +58,9 @@ M={...(mine?M:{}),uid,rev:out.rev,name:out.name,dirty:moved};saveM();if(moved)ag
 if(out.fresh)openAcct(true)}}
 catch(e){failed=true;console.warn('sync',e&&e.code)}
 busy2=false;paint();if(again){again=false;later(ok?3000:15000)}
-if(ok)await submit();return ok}
+if(ok){await submit();await claimGuest()}return ok}
 /* called by save() in index.html after every change */
-window.onSotdSave=()=>{if(M.uid){M.dirty=true;saveM()}if(U&&live)later(G.games[gid]&&G.games[gid].done&&M.sub!==day?300:4000);else if(live&&G.games[gid]&&G.games[gid].done&&!boardGuest){boardGuest=true;cache={};setTimeout(board,50)}};
+window.onSotdSave=()=>{if(M.uid){M.dirty=true;saveM()}if(U&&live)later(G.games[gid]&&G.games[gid].done&&M.sub!==day?300:4000);else if(live&&known&&myScore()!==null&&!boardGuest){boardGuest=true;postGuest().then(board)}};
 document.addEventListener('visibilitychange',()=>{if(!U)return;if(document.hidden){if(M.dirty)sync()}else if(Date.now()-lastSync>60000)sync()});
 
 /* ---------- leaderboard ---------- */
@@ -73,12 +73,27 @@ const add=s=>({name:M.name,score:(s.exists()?s.data().score:0)+score,games:(s.ex
 tx.set(rd,{name:M.name,score,at:F.serverTimestamp()});tx.set(rw,add(w));tx.set(rp,add(p))});
 M.sub=day;saveM();cache={};toast('Score posted to the leaderboard')}
 catch(e){console.warn('score',e&&e.code)}submitting=false;board()}
+/* Guests count in the day's ranking without a name or account: one anonymous score per browser per day.
+   The document id is the hash of a secret kept in this browser, so only this browser can withdraw it. */
+const GK='sotd_guest',guests=()=>F.collection(db,'days',day,'guests');
+const readGuest=()=>{try{const g=JSON.parse(localStorage.getItem(GK)||'null');return g&&g.day===day?g:null}catch(e){return null}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+let posting=false;
+async function postGuest(){const score=myScore();if(U||!live||!known||score===null||posting||readGuest()||M.sub===day)return;posting=true;
+try{const key=hex(crypto.getRandomValues(new Uint8Array(24))),id=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)));
+await F.setDoc(F.doc(guests(),id),{score,at:F.serverTimestamp()});try{localStorage.setItem(GK,JSON.stringify({day,id,key}))}catch(e){}cache={}}
+catch(e){console.warn('guest score',e&&e.code)}posting=false}
+/* signing in replaces the anonymous score with the named one, so nobody is counted twice */
+async function claimGuest(){const g=readGuest();if(!g||!U||M.sub!==day)return;
+try{await F.setDoc(F.doc(guests(),g.id),{score:-1,key:g.key,at:F.serverTimestamp()});localStorage.removeItem(GK);cache={};board()}catch(e){console.warn('guest claim',e&&e.code)}}
 const TABS={day:['Today',()=>F.collection(db,'days',day,'scores')],week:['This week',()=>F.collection(db,'weeks',week,'scores')],all:['All time',()=>F.collection(db,'players')]};
 async function load(t){const c=cache[t];if(c&&Date.now()-c.t<60000)return c;const col=TABS[t][1](),cnt=async(...q)=>(await F.getCount(F.query(col,...q))).data().count;
+const gq=t==='day',gcnt=async(...q)=>gq?(await F.getCount(F.query(guests(),...q))).data().count:0;let gn=0;try{gn=await gcnt(F.where('score','>=',0))}catch(e){gn=null}
 const [top,n,me]=await Promise.all([F.getDocs(F.query(col,F.orderBy('score','desc'),F.limit(10))),cnt(),U?F.getDoc(F.doc(col,U.uid)):null]);
-const r={t:Date.now(),n,top:top.docs.map(d=>({id:d.id,...d.data()})),me:me&&me.exists()?me.data():null};
+const r={t:Date.now(),n:n+(gn||0),named:n,top:top.docs.map(d=>({id:d.id,...d.data()})),me:me&&me.exists()?me.data():null};
 const s=r.me?r.me.score:t==='day'&&!U?myScore():null;
-if(s!==null&&n){const [hi,lo]=await Promise.all([cnt(F.where('score','>',s)),cnt(F.where('score','<',s))]);r.mine={s,rank:hi+1,beat:Math.round(100*lo/Math.max(1,r.me?n-1:n)),solo:r.me&&n===1}}
+const inG=!r.me&&gn&&!!readGuest();if(s!==null&&(r.me||r.n)){const z=Promise.resolve(0),[hi,lo,gh,gl]=await Promise.all([cnt(F.where('score','>',s)),cnt(F.where('score','<',s)),gn?gcnt(F.where('score','>',s)):z,gn?gcnt(F.where('score','>=',0),F.where('score','<',s)):z]);
+const others=r.n-(r.me||inG?1:0);r.mine={s,in:!!(r.me||inG),rank:hi+gh+1,row:hi+1,beat:Math.round(100*(lo+gl)/Math.max(1,others)),solo:others===0}}
 return cache[t]=r}
 const medal=i=>['\u{1F947}','\u{1F948}','\u{1F949}'][i-1]||i+'.';
 async function board(){const el=$('#board');if(!el||!live)return;const t=tab;
@@ -91,10 +106,11 @@ const row=(p,k,you)=>`<li class="${you?'me':''}"><span class="md">${medal(k)}</s
 const rows=r.top.map((p,i)=>{if(p.score!==prev){rk=i+1;prev=p.score}return row(p,rk,U&&p.id===U.uid)}).join('');
 const inTop=U&&r.top.some(p=>p.id===U.uid);
 let h='';
-if(m&&r.me)h+=`<div class="lbme">${m.solo?`You're the first one on the board ${when}!`:m.rank===1?`<b>You're #1</b> ${when}<br><span class="note">Out of ${ppl}</span>`:m.beat?`<b>You beat ${m.beat}%</b> of players ${when}<br><span class="note">#${m.rank} of ${ppl}</span>`:`<b>You're #${m.rank}</b> of ${ppl} ${when}`}</div>`;
+if(m&&m.in)h+=`<div class="lbme">${m.solo?`You're the first ${t==='day'?'player':'one on the board'} ${when}!`:m.rank===1?`<b>You're #1</b> ${when}<br><span class="note">Out of ${ppl}</span>`:m.beat?`<b>You beat ${m.beat}%</b> of players ${when}<br><span class="note">#${m.rank} of ${ppl}</span>`:`<b>You're #${m.rank}</b> of ${ppl} ${when}`}</div>`;
 else if(m)h+=`<div class="lbme"><b>Your ${m.s} would rank #${m.rank}</b> today<br><span class="note">${m.beat?`Better than ${m.beat}% of ${ppl}`:`Out of ${ppl} so far`}</span></div>`;
-h+=rows?`<ul class="lb">${rows}${m&&r.me&&!inTop?'<li class="gap">...</li>'+row(r.me,m.rank,true):''}</ul>`:`<div class="note" style="margin:12px 0">No scores ${t==='all'?'yet':when+' yet'}. Be the first!</div>`;
-if(!U)h+=`<div style="margin-top:12px"><button class="go" data-in>${myScore()!==null?'Sign in to post your score':'Sign in to join'}</button></div>`;
+h+=rows?`<ul class="lb">${rows}${m&&r.me&&!inTop?'<li class="gap">...</li>'+row(r.me,m.row,true):''}</ul>`:`<div class="note" style="margin:12px 0">${r.n?'No signed-in players '+when+' yet. Be the first name up here!':`No scores ${t==='all'?'yet':when+' yet'}. Be the first!`}</div>`;
+if(t==='day'&&r.n>r.named)h+=`<div class="note">${ppl} today, ${r.named} signed in. Rankings count everyone; the list shows signed-in players.</div>`;
+if(!U)h+=`<div style="margin-top:12px"><button class="go" data-in>${myScore()!==null?'Sign in to put your name up':'Sign in to join'}</button></div>`;
 else if(t==='day'&&!r.me&&myScore()===null)h+='<div class="note">Finish today\'s five questions and your score posts here.</div>';
 draw(h)}
 
@@ -142,4 +158,4 @@ await leave()}
 /* ---------- start: show nothing unless the leaderboard can be read ---------- */
 try{await F.getDocs(F.query(TABS.day[1](),F.limit(1)));live=true}catch(e){console.info('Accounts are not switched on yet.',e&&e.code)}
 if(live){boardGuest=myScore()!==null;paint();
-Au.onAuthStateChanged(auth,async u=>{if(u&&U&&u.uid===U.uid)return;U=u;cache={};paint();if(u)await sync();board()})}
+Au.onAuthStateChanged(auth,async u=>{if(u&&U&&u.uid===U.uid)return;U=u;known=true;cache={};paint();if(u)await sync();else await postGuest();board()})}

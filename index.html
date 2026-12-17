@@ -273,7 +273,7 @@ button.opt.no:disabled{--c:var(--bad)}
 
 <p class="note">Educational use only, not investment advice. Game answers and stock figures come from public news and data sites near the dates shown, and some are derived or rounded; verify current numbers on your brokerage or charting platform. Chart questions and the chart gym use simulated practice data, not real stocks. Scores, streaks and predictions are saved in this browser, and also to your account if you choose to sign in.</p>
 <p class="note"><strong>About.</strong> Stock of the Day is a free learning game, not a brokerage or advisory service, and nothing here is a recommendation to buy or sell any security. Facts and prices are gathered from public sources (company reports and investor pages, Fortune, stockanalysis.com and other news and data sites) near the dates shown, and each game answer links to its source. Errors are possible, so check an official source before relying on any number. You can play without an account.</p>
-<p class="note"><strong>Privacy.</strong> If you sign in with Google, this site uses Google Firebase to store your name and email for sign-in, plus your nickname, scores and game progress. Other players can see only your nickname and scores. Nothing is sold or used for ads. You can delete your account and its data from the account button at the top of the page.</p>
+<p class="note"><strong>Privacy.</strong> If you sign in with Google, this site uses Google Firebase to store your name and email for sign-in, plus your nickname, scores and game progress. Other players can see only your nickname and scores. If you play without signing in, your daily score is counted anonymously in that day's ranking, with no name attached. Nothing is sold or used for ads. You can delete your account and its data from the account button at the top of the page.</p>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -709,6 +709,6 @@ $('#sbtn').onclick=fill;$('#sq').addEventListener('keydown',e=>{if(e.key==='Ente
 ['#lp','#l50','#l200','#lr'].forEach(i=>$(i).addEventListener('input',lab));
 lab();mainTabs();hud();badges();render();gymCard();pastCard();resolveAll();pastCard();render();lingo();gameView();scoreCard();tmView();tileView();
 </script>
-<script type="module" src="account.js?v=1"></script>
+<script type="module" src="account.js?v=2"></script>
 </body>
 </html>
