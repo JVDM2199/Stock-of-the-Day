@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stock of the Day</title>
-<meta name="description" content="A daily stock-market trivia game with a stock-of-the-day study guide. Every weekday: five questions in mixed formats (multiple choice, guess the number, rank it, read the chart), a score out of 500, a shareable result and a personal scorecard. A second tab profiles one stock (business, fundamentals, price chart, bull and bear cases), and a training tab has flashcards and chart practice.">
+<meta name="description" content="A daily mystery-stock game with a stock-of-the-day study guide, plus daily trivia: five questions in mixed formats (multiple choice, guess the number, rank it, read the chart), a score out of 500, a shareable result and a personal scorecard. The first tab profiles one stock (business, fundamentals, price chart, bull and bear cases), and a training tab has flashcards and chart practice.">
 <link rel="canonical" href="https://jvdm2199.github.io/Stock-of-the-Day/">
 <meta property="og:type" content="website"><meta property="og:title" content="Stock of the Day: a daily stock market trivia game"><meta property="og:description" content="Five new stock-market questions every weekday. Score up to 500, share your result, and learn one stock a day."><meta property="og:url" content="https://jvdm2199.github.io/Stock-of-the-Day/">
 <meta name="theme-color" content="#0a0e1f">
@@ -191,6 +191,14 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .callout{margin:10px 0 0;padding:10px 12px;border:2px dashed var(--warn);color:var(--warn);font:600 .85rem/1.4 "Inter",system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #tgin{font-size:.8rem;padding-left:10px;padding-right:10px}
 #tgin::placeholder{font-size:.8rem}
+.pk{border:2px solid var(--line);border-left-width:8px;padding:10px 12px;margin-top:10px}
+.pk.win{border-color:var(--good)}.pk.loss{border-color:var(--bad)}
+.pkh,.pkr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.pkr{justify-content:flex-start;gap:18px;margin:8px 0 4px;font-size:.85rem}
+.pill{display:inline-block;padding:3px 9px;border:2px solid currentColor;font:700 .85rem "IBM Plex Mono",monospace;margin-left:4px;white-space:nowrap}
+.pill.mute{color:var(--mute)}
+.qslide{animation:qs .35s ease-out}
+@keyframes qs{from{opacity:0;transform:translateX(40px)}}
 </style>
 </head>
 <body>
@@ -198,9 +206,9 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 <div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div></div>
 <div class="sub" id="hsub">Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.</div>
-<div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="game">Daily game</button><button class="mt" role="tab" data-p="stock">Stock of the day</button><button class="mt" role="tab" data-p="time">Time machine</button></div>
+<div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="stock">Stock of the day</button><button class="mt" role="tab" data-p="game">Daily trivia</button><button class="mt" role="tab" data-p="time">Time machine</button></div>
 
-<section id="p-game">
+<section id="p-game" hidden>
 <div id="game"></div>
 <div id="score"></div>
 <details class="card" id="lvbox"><summary><h2>Streak and badges</h2></summary><div class="hud" id="hud"></div><h3 style="margin-top:14px">Badges</h3><div id="badges" class="badges" style="margin-top:8px"></div></details>
@@ -210,7 +218,7 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 <div id="tm"></div>
 </section>
 
-<section id="p-stock" hidden>
+<section id="p-stock">
 <div id="tile"></div>
 <div id="sbody">
 <div class="tabs" role="tablist" id="tabs"></div>
@@ -316,12 +324,11 @@ const BADGES=[
 {id:'eye',n:'Eagle Eye',d:'Win 5 chart challenges',t:()=>G.chartWins>=5},
 {id:'whiz',n:'Chart Whiz',d:'Win 25 chart challenges',t:()=>G.chartWins>=25},
 {id:'vocab',n:'Vocab Builder',d:'Master 5 lingo terms',t:()=>Object.keys(G.lingo).length>=5},
-{id:'jour',n:'Journaler',d:'Log your read on 3 stocks',t:()=>Object.keys(G.reads).length>=3},
-{id:'gdeb',n:'Game On',d:'Finish your first daily game',t:()=>Object.values(G.games).some(g=>g.done)},
-{id:'g80',n:'Sharp Shooter',d:'Score 80%+ in a daily game',t:()=>Object.values(G.games).some(g=>g.done&&g.tot>=.8*g.mx)},
-{id:'g100',n:'Perfect Day',d:'Score 100% in a daily game',t:()=>Object.values(G.games).some(g=>g.done&&g.tot>=g.mx)},
+{id:'gdeb',n:'Game On',d:'Finish your first daily trivia',t:()=>Object.values(G.games).some(g=>g.done)},
+{id:'g80',n:'Sharp Shooter',d:'Score 80%+ in daily trivia',t:()=>Object.values(G.games).some(g=>g.done&&g.tot>=.8*g.mx)},
+{id:'g100',n:'Perfect Day',d:'Score 100% in daily trivia',t:()=>Object.values(G.games).some(g=>g.done&&g.tot>=g.mx)},
 {id:'bull',n:'Bullseye',d:'Guess a number within 1%',t:()=>(G.bulls||0)>=1},
-{id:'g7',n:'Regular',d:'Finish 7 daily games',t:()=>Object.values(G.games).filter(g=>g.done).length>=7}];
+{id:'g7',n:'Regular',d:'Finish 7 daily trivia rounds',t:()=>Object.values(G.games).filter(g=>g.done).length>=7}];
 function touch(){const t=T();if(G.last===t)return;G.streak=(G.last&&G.last>=prevWD())?(G.streak||0)+1:1;G.last=t}
 function award(){touch();BADGES.forEach(b=>{if(!G.badges[b.id]&&b.t()){G.badges[b.id]=1;toast('Badge unlocked: '+b.n)}});save();hud();badges()}
 function hud(){tick();$('#hud').innerHTML=`<div><strong>${G.streak||0}</strong> day streak</div>`}
@@ -341,6 +348,7 @@ const c=s.hist.map(x=>x[1]),L=[];const hi=Math.max(...c),lo=Math.min(...c);
 if(c.length>=50){const a=c.slice(-50).reduce((x,y)=>x+y,0)/50;L.push({n:'50-day average',v:Math.round(a*100)/100,c:'mute'})}
 L.push({n:'Window high',v:hi,c:'bad'},{n:'Window low',v:lo,c:'good'});
 return{L,note:'Lines are calculated by this page from the closes shown: the 50-day average uses the last 50 closes, and the high and low cover the whole window.'}}
+function srcLine(s){const d=[...new Set((s.histnote||'').match(/[a-z0-9-]+\.(com|org|net)/gi)||[])];return (d.length?'Source: '+d.join(', ')+' \u00B7 ':'')+'As of '+s.asof}
 function tchart(s){const rng=HR[s.id]||'3M',all=s.hist,n=rng==='1M'?Math.min(22,all.length):all.length,d=all.slice(-n),B=bench(s);
 const w=640,h=300,pl=34,pr=176,pt=14,pb=26,cs=d.map(x=>x[1]);
 let mn=Math.min(...cs),mx=Math.max(...cs);const sp=(mx-mn)||1;mn-=sp*.12;mx+=sp*.12;
@@ -361,7 +369,7 @@ const tk=[0,Math.floor((d.length-1)/2),d.length-1];tk.forEach((i,j)=>{const dt=n
 o+='</svg>';
 const chg=(cs[cs.length-1]/cs[0]-1)*100;
 const outH=out.length?`<div class="note">Off the chart at this zoom: ${out.sort((a,b)=>b.v-a.v).map(x=>`${x.n} $${x.v.toLocaleString()} (${x.v>mx?'above':'below'})`).join('; ')}.</div>`:'';
-return `<div class="row" style="margin-bottom:6px"><button class="rng" data-r="1M" aria-pressed="${rng==='1M'}">1M</button><button class="rng" data-r="3M" aria-pressed="${rng!=='1M'}">${all.length>55?'3M':'All ('+all.length+' days)'}</button><span class="chip ${up?'good':'bad'}">${up?'+':''}${chg.toFixed(1)}% over ${d.length} trading days</span></div>${o}${outH}<div class="note">${s.histnote} ${B.note}</div>`}
+return `<div class="row" style="margin-bottom:6px"><button class="rng" data-r="1M" aria-pressed="${rng==='1M'}">1M</button><button class="rng" data-r="3M" aria-pressed="${rng!=='1M'}">${all.length>55?'3M':'All ('+all.length+' days)'}</button><span class="chip ${up?'good':'bad'}">${up?'+':''}${chg.toFixed(1)}% over ${d.length} trading days</span></div>${o}${outH}<div class="note">${srcLine(s)}</div>`}
 
 let cur=0;
 function tabs(){$('#tabs').hidden=STOCKS.length<2;$('#tabs').innerHTML=STOCKS.map((s,i)=>`<button class="tab" role="tab" aria-selected="${i===cur}" data-i="${i}">${s.id} · ${s.name.split(' ')[0]}</button>`).join('');
@@ -376,28 +384,36 @@ $('#view').innerHTML=`
 <div class="card"><h2>1. What the company does</h2><p>${s.biz.what}</p><h3>Who is running it</h3><ul>${s.biz.who.map(x=>`<li>${x}</li>`).join('')}</ul></div>
 <div class="card"><h2>2. Fundamentals, in plain English</h2><div class="row" style="margin-bottom:10px">${s.verdict.map(v=>`<span class="chip">${v}</span>`).join('')}</div>
 <div class="grid">${s.metrics.map(m=>`<div class="m"><div class="k">${m.k}</div><div class="v ${m.t}">${m.v}</div><p>${m.d}</p></div>`).join('')}</div></div>
-<div class="card"><h2>3. Technicals: what is the chart saying?</h2>${s.hist?tchart(s):(s.levels?ladder(s.levels):'')}<ul>${s.tech.map(t=>`<li>${t}</li>`).join('')}</ul>${(!s.hist&&s.levels)?'<div class="note">Levels are from news and technical-data sites near the date above; some support and resistance figures are 20-day figures.</div>':''}</div>
+<div class="card"><h2>3. Technicals: what is the chart saying?</h2>${s.hist?tchart(s):(s.levels?ladder(s.levels):'')}<ul>${s.tech.map(t=>`<li>${t}</li>`).join('')}</ul>${(!s.hist&&s.levels)?`<div class="note">${srcLine(s)}</div>`:''}</div>
 <div class="card"><h2>4. Bull case vs bear case</h2><div class="two"><div><h3 class="good">What bulls say</h3><ul>${s.bull.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3 class="bad">What bears say</h3><ul>${s.bear.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>
-<div class="card"><h2>5. Quick quiz</h2>${s.quiz.map((qq,qi)=>`<div data-qi="${qi}" style="margin:10px 0"><strong>${qq.q}</strong>${qq.o.map((o,oi)=>`<button class="opt" data-oi="${oi}">${o}</button>`).join('')}<div class="exp" hidden></div></div>`).join('')}</div>
-<div class="card"><h2>6. Predict the move</h2><p>Will ${s.id} close <strong>above $${s.px}</strong> (the ${s.pxDate} price) on <strong>${fmtD(s.target)}</strong>?</p>${predHtml}<div class="note">Record so far: ${G.pc} right out of ${G.pt} scored. Results are checked by the daily refresh, so they appear a day or so after the target date.</div></div>
-<div class="card"><h2>7. Your read</h2><div class="note">How does the overall picture look to you? A learning log, saved on this device.</div>
-<div class="read">${['Bullish','Neutral','Bearish'].map(r=>`<button data-r="${r}" aria-pressed="${sel===r}">${r}</button>`).join('')}</div>
-<textarea id="why" rows="3" placeholder="Why? One or two sentences.">${store[s.id+'_n']||''}</textarea></div>`;
-document.querySelectorAll('[data-qi]').forEach(d=>{const qi=+d.dataset.qi,qq=s.quiz[qi],key=rk+'|'+qi,e=d.querySelector('.exp');
-const lock=()=>d.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===qq.a)x.classList.add('ok')});
-if(G.answered[key]){lock();e.hidden=false;e.textContent=(G.answered[key]==='c'?'You got this one. ':'Answered. ')+qq.e}
-d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.oi,ok=i===qq.a;lock();if(!ok)b.classList.add('no');e.hidden=false;e.textContent=(ok?'Correct. ':'Not quite. ')+qq.e;
-if(!G.answered[key]){G.answered[key]=ok?'c':'w';if(ok){G.correct++;award()}else save();
-if(s.quiz.every((_,j)=>G.answered[rk+'|'+j]==='c')&&!G.perfect[rk]){G.perfect[rk]=1;award()}}})});
+<div class="card"><h2>5. Quick quiz</h2><div id="quiz"></div></div>
+<div class="card"><h2>6. Predict the move</h2><p>Will ${s.id} close <strong>above $${s.px}</strong> (the ${s.pxDate} price) on <strong>${fmtD(s.target)}</strong>?</p>${predHtml}<div class="note">Record so far: ${G.pc} right out of ${G.pt} scored. Results are checked by the daily refresh, so they appear a day or so after the target date.</div></div>`;
+quizView(s,rk);
 document.querySelectorAll('.rng').forEach(b=>b.onclick=()=>{HR[s.id]=b.dataset.r;render()});
-document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(G.preds[pk])return;G.preds[pk]={dir:b.dataset.d,px:s.px,tgt:s.target};save();award();render()});
-document.querySelectorAll('.read button[data-r]').forEach(b=>b.onclick=()=>{store[s.id]=b.dataset.r;save();if(!G.reads[rk]){G.reads[rk]=1;award()}render()});
-$('#why').oninput=e=>{store[s.id+'_n']=e.target.value;save()}}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(G.preds[pk])return;G.preds[pk]={dir:b.dataset.d,px:s.px,tgt:s.target};save();award();render()});}
 
-function pastCard(){const rows=PAST.map(p=>{const k=p.id+'|'+p.target,pr=G.preds[k];let res=p.after!=null?`closed $${p.after} vs $${p.px} (${((p.after/p.px-1)*100).toFixed(1)}%)`:`result pending (target ${fmtD(p.target)})`;
-const you=pr?` · you said ${pr.dir==='up'?'higher':'lower'}${pr.done?(pr.ok?' ✔':' ✘'):''}`:'';
-return `<li><strong>${p.name} (${p.id})</strong> · ${p.date}<br><span class="note">${p.takeaway} · ${res}${you}</span></li>`}).join('');
-$('#past').innerHTML=`<h2>Past picks and results</h2>${rows?'<ul>'+rows+'</ul>':'<div class="note">Nothing here yet. Yesterday\'s picks move here after each daily refresh, along with how they actually closed.</div>'}`}
+let QZ={k:'',i:0},qzT=0;
+function quizView(s,rk,slide){const el=$('#quiz');if(!el)return;clearTimeout(qzT);const n=s.quiz.length,done=j=>G.answered[rk+'|'+j];
+if(QZ.k!==rk){const f=s.quiz.findIndex((_,j)=>!done(j));QZ={k:rk,i:f<0?n:f}}
+const i=QZ.i,go=j=>{QZ.i=j;quizView(s,rk,true)},an=slide?' class="qslide"':'';
+if(i>=n){const c=s.quiz.filter((_,j)=>done(j)==='c').length;el.innerHTML=`<div${an}><div class="big">${c}<span style="font-size:1.2rem;color:var(--mute)"> / ${n}</span></div><p class="note">Quiz complete.</p><button class="rng" id="qrev">Review questions</button></div>`;$('#qrev').onclick=()=>go(0);return}
+const qq=s.quiz[i],key=rk+'|'+i;
+el.innerHTML=`<div${an}><div class="qtag">Question ${i+1} of ${n}</div><p><strong>${qq.q}</strong></p>${qq.o.map((o,oi)=>`<button class="opt" data-oi="${oi}">${o}</button>`).join('')}<div class="exp" hidden></div><div class="row" style="margin-top:10px">${i>0?'<button class="rng" id="qback">Back</button>':''}<button class="rng" id="qnext" hidden>${i<n-1?'Next':'See score'}</button></div></div>`;
+const e=el.querySelector('.exp'),nx=$('#qnext'),bs=el.querySelectorAll('.opt');
+const lock=()=>{bs.forEach((x,j)=>{x.disabled=true;if(j===qq.a)x.classList.add('ok')});e.hidden=false;nx.hidden=false};
+if($('#qback'))$('#qback').onclick=()=>go(i-1);nx.onclick=()=>go(i+1);
+if(done(i)){lock();e.textContent=(done(i)==='c'?'You got this one. ':'Answered. ')+qq.e}
+bs.forEach(b=>b.onclick=()=>{const ok=+b.dataset.oi===qq.a;lock();if(!ok)b.classList.add('no');e.textContent=(ok?'Correct. ':'Not quite. ')+qq.e;
+if(!done(i)){G.answered[key]=ok?'c':'w';if(ok){G.correct++;award()}else save();
+if(s.quiz.every((_,j)=>done(j)==='c')&&!G.perfect[rk]){G.perfect[rk]=1;award()}}
+qzT=setTimeout(()=>go(i+1),3500)})}
+function pastCard(){const pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+const rows=PAST.map(p=>{const pr=G.preds[p.id+'|'+p.target],has=p.after!=null,chg=has?(p.after/p.px-1)*100:0;
+const pick=pr?(pr.dir==='up'?pill('good','\u25B2 Higher'):pill('bad','\u25BC Lower')):pill('mute','No pick');
+const res=has?pill(chg>0?'good':chg<0?'bad':'mute',`${chg>0?'\u25B2 +':chg<0?'\u25BC ':''}${chg.toFixed(1)}%`):pill('warn','Pending');
+const win=has&&pr?(p.after>p.px)===(pr.dir==='up'):null;
+return `<div class="pk ${win===true?'win':win===false?'loss':''}"><div class="pkh"><strong>${p.name} <span class="note">${p.id}</span></strong>${win===null?'':pill(win?'good':'bad',win?'\u2714 Win':'\u2718 Miss')}</div><div class="pkr"><span>Your pick ${pick}</span><span>Result ${res}</span></div><div class="note">$${p.px} ${has?'\u2192 $'+p.after:'\u00B7 closes '+fmtD(p.target)}</div></div>`}).join('');
+$('#past').innerHTML=`<h2>Past picks</h2>${rows||'<div class="note">Nothing here yet.</div>'}`}
 function resolveAll(){PAST.forEach(p=>{if(p.after==null)return;const pr=G.preds[p.id+'|'+p.target];if(!pr||pr.done)return;const ok=(p.after>p.px)===(pr.dir==='up');pr.done=1;pr.ok=ok;G.pt++;if(ok){G.pc++;award()}else{save();toast('Call on '+p.id+' missed. Check Past picks to learn why.')}})}
 
 /* ---- Chart gym ---- */
@@ -474,7 +490,7 @@ return x===q.a?m:0}
 let FB=null,OP=[];
 function pips(Q,st,k){return '<div class="pips">'+Q.map((q,i)=>{const r=st.r[i];return `<div class="pip ${r?cls(r.s,qMax(q)):(i===k?'cur':'')}"></div>`}).join('')+'</div>'}
 function gameView(){const st=gst(),Q=DAILY.q.map(qPrep),n=Q.length,k=st.r.length,mx=Q.reduce((a,q)=>a+qMax(q),0),tot=st.r.reduce((a,x)=>a+x.s,0);
-let h=`<div class="card"><h2>Daily game <span class="chip">${fmtD(DAILY.id)}</span></h2><div class="sub">${esc(DAILY.theme||'')}</div>${pips(Q,st,FB?k:k)}<div class="row"><span class="chip">${FB||k<n?'Question '+Math.min(FB?k:k+1,n)+' of '+n:'Final score'}</span><span class="chip">Score ${tot} / ${mx}</span></div></div>`;
+let h=`<div class="card"><h2>Daily trivia <span class="chip">${fmtD(DAILY.id)}</span></h2><div class="sub">${esc(DAILY.theme||'')}</div>${pips(Q,st,FB?k:k)}<div class="row"><span class="chip">${FB||k<n?'Question '+Math.min(FB?k:k+1,n)+' of '+n:'Final score'}</span><span class="chip">Score ${tot} / ${mx}</span></div></div>`;
 if(FB){const i=FB.i,q=Q[i],r=st.r[i];h+=fbCard(q,r,i<n-1?'Next question':'See my score')}
 else if(k<n)h+=qCard(Q[k],k);
 else h+=resultCard(Q,st,tot,mx);
@@ -497,7 +513,7 @@ else if(q.t==='multi'){ans=q.ans.map(i=>esc(q.items[i])).join(', ');you=r.x.map(
 else{ans=esc(q.o[q.a]);you=esc(q.o[r.x])}
 const src=typeof q.src==='string'&&q.src.startsWith('https://')?` <a href="${esc(q.src)}" target="_blank" rel="noopener" style="color:var(--acc)">Source</a>`:'';
 return `<div class="card"><div class="verdict ${f>=.8?'good':f>=.4?'warn':'bad'}">${f>=.99?'Perfect!':f>=.8?'Great!':f>=.4?'Close!':'Not this time.'} +${r.s} pts</div><div class="qq">${esc(q.q)}</div><p><strong>Your answer:</strong> ${you}</p><p><strong>Answer:</strong> ${ans}</p>${extra?`<p>${extra}</p>`:''}<div class="exp">${esc(q.e)}${src}</div><div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div></div>`}
-function shareText(Q,st,tot,mx){return `Stock of the Day game \u00B7 ${fmtD(DAILY.id)}\n${tot}/${mx} \u00B7 ${rankOf(tot/mx)}\n${Q.map((q,i)=>emo(st.r[i].s,qMax(q))).join('')}\n${SHARE_URL}`}
+function shareText(Q,st,tot,mx){return `Stock of the Day trivia \u00B7 ${fmtD(DAILY.id)}\n${tot}/${mx} \u00B7 ${rankOf(tot/mx)}\n${Q.map((q,i)=>emo(st.r[i].s,qMax(q))).join('')}\n${SHARE_URL}`}
 function resultCard(Q,st,tot,mx){const t=shareText(Q,st,tot,mx),hist=gameList(),best=Math.max(...hist.map(g=>g.tot)),isBest=tot>=best&&hist.length>1;
 return `<div class="card"><h2>Final score</h2><div class="big">${tot}<span style="font-size:1.2rem;color:var(--mute)"> / ${mx}</span></div><div class="rankt">${rankOf(tot/mx)}</div>${isBest?'<p class="good"><strong>New personal best!</strong></p>':''}<pre class="share" id="sharetxt">${esc(t)}</pre><div class="row"><button class="go" id="gcopy">Copy result</button></div><div class="note" style="margin-top:8px">Paste it to a friend and see who scores higher. New questions arrive every weekday morning.</div></div>`}
 function bindGame(Q,st){const k=st.r.length;
@@ -521,7 +537,7 @@ function gameList(){return Object.entries(G.games).filter(([,g])=>g.done).map(([
 function pwOf(s){const d=new Date(s+'T12:00:00');do{d.setDate(d.getDate()-1)}while(d.getDay()===0||d.getDay()===6);return iso(d)}
 function gStreaks(L){let best=0,run=0,prev=null;L.forEach(g=>{if(g.id===prev)return;run=(prev&&pwOf(g.id)===prev)?run+1:1;best=Math.max(best,run);prev=g.id});const alive=L.length&&L[L.length-1].id>=prevWD();return{cur:alive?run:0,best}}
 function scoreCard(){const L=gameList(),el=$('#score');
-if(!L.length){el.innerHTML='<div class="card"><h2>Your scorecard</h2><div class="note">Finish your first daily game and your scores, streaks and best days will show up here, like Wordle but with points.</div></div>';return}
+if(!L.length){el.innerHTML='<div class="card"><h2>Your scorecard</h2><div class="note">Finish your first daily trivia round and your scores, streaks and best days will show up here, like Wordle but with points.</div></div>';return}
 const pad=n=>Array(Math.max(0,14-n)).fill(null);const avg=Math.round(L.reduce((a,g)=>a+g.tot,0)/L.length),best=L.slice().sort((a,b)=>b.tot-a.tot),S=gStreaks(L),last=L.slice(-14);
 const byT={};L.forEach(g=>g.r.forEach(r=>{const t=r.t||'mc';(byT[t]=byT[t]||[0,0]);byT[t][0]+=r.s;byT[t][1]+=(r.m||100)}));
 const fm=Object.entries(byT).map(([t,[a,b]])=>({t,p:Math.round(a/b*100)})).sort((a,b)=>b.p-a.p);
@@ -531,10 +547,10 @@ el.innerHTML=`<div class="card"><h2>Your scorecard</h2><div class="stats"><div><
 ${(fm.length>1&&L.length>=3)?`<p class="note" style="margin-top:10px">Strongest format: <strong>${GT[fm[0].t]||fm[0].t}</strong> (${fm[0].p}%). Weakest: <strong>${GT[fm[fm.length-1].t]||fm[fm.length-1].t}</strong> (${fm[fm.length-1].p}%).</p>`:''}</div>
 <div class="card hof"><h2>Your leaderboard: best days</h2><ul>${best.slice(0,5).map((g,i)=>`<li><span class="md">${medals[i]}</span><strong>${g.tot}/${g.mx}</strong> <span class="note">${fmtD(g.id)} \u00B7 ${g.r.map(r=>emo(r.s,r.m||100)).join('')}</span></li>`).join('')}</ul><div class="note">Beat your own record, then challenge friends by sharing your result.</div></div>`}
 const TABDESC={stockgame:'Mystery stock! Flip tiles to reveal facts about today\'s company and guess it with as few flips as you can. Solve it or give up to unlock the full breakdown.',game:'Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.',time:'One trip back in time every weekday. Study a real company\'s chart, technical signals and fundamentals as of a past date, collect your daily $1,000 of pretend money, bet it on Buy and hold, Skip it or Short it, then see how it really played out. A game of hindsight with fake money, not advice.',stock:'One stock a day, explained: what the business does, the key numbers, what the chart is saying, then a quick quiz and a prediction. Training tools are at the bottom. For learning, not for telling you what to buy.'};
-let curTab='game';
+let curTab='stock';
 function updSub(){$('#hsub').textContent=(curTab==='stock'&&tOn()&&!tSt().st)?TABDESC.stockgame:TABDESC[curTab]}
 function mainTabs(){const pick=p=>{curTab=p;updSub();['game','time','stock'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
-document.querySelectorAll('.mt').forEach(b=>b.onclick=()=>pick(b.dataset.p));let h=(location.hash||'').slice(1);if(h==='train')h='stock';pick(['game','time','stock'].includes(h)?h:'game')}
+document.querySelectorAll('.mt').forEach(b=>b.onclick=()=>pick(b.dataset.p));let h=(location.hash||'').slice(1);if(h==='train')h='stock';pick(['game','time','stock'].includes(h)?h:'stock')}
 
 function tmKey(q){return q.name+'|'+q.start.date+'|'+q.end.date}
 function rsiOf(c,n){n=n||14;if(c.length<n+1)return null;let ag=0,al=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];d>0?ag+=d:al-=d}ag/=n;al/=n;for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];ag=(ag*(n-1)+Math.max(d,0))/n;al=(al*(n-1)+Math.max(-d,0))/n}return al===0?100:100-100/(1+ag/al)}
