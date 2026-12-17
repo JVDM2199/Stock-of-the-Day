@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock of the Day</title>
+<meta name="description" content="A daily stock-market trivia game with a stock-of-the-day study guide. Every weekday: five questions in mixed formats (multiple choice, guess the number, rank it, read the chart), a score out of 500, a shareable result and a personal scorecard. A second tab profiles one stock (business, fundamentals, price chart, bull and bear cases), and a training tab has flashcards and chart practice.">
+<link rel="canonical" href="https://jvdm2199.github.io/Stock-of-the-Day/">
+<meta property="og:type" content="website"><meta property="og:title" content="Stock of the Day: a daily stock market trivia game"><meta property="og:description" content="Five new stock-market questions every weekday. Score up to 500, share your result, and learn one stock a day."><meta property="og:url" content="https://jvdm2199.github.io/Stock-of-the-Day/">
+<meta name="theme-color" content="#0a0e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Crect width=%2712%27 height=%2712%27 fill=%27%230a0e1f%27/%3E%3Crect x=%271%27 y=%274%27 width=%272%27 height=%275%27 fill=%27%233dff9a%27/%3E%3Crect x=%275%27 y=%272%27 width=%272%27 height=%275%27 fill=%27%23ff4f7b%27/%3E%3Crect x=%279%27 y=%273%27 width=%272%27 height=%276%27 fill=%27%233dff9a%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0e1f;--card:#111936;--ink:#eaf0ff;--mute:#93a1cc;--line:#3b4b95;--sh:#04060f;--acc:#35e0ff;--onacc:#04101a;--good:#3dff9a;--warn:#ffc83d;--bad:#ff4f7b;--chip:#1c2757;--grid:rgba(53,224,255,.06);--glow:rgba(53,224,255,.35);--tsh:#04060f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:0 14px 80px}
+.px,h1,h2,.chip,.tab,.m .k,button.go,.toast,.hud strong.lv{font-family:"Press Start 2P","Courier New",monospace}
+.brand{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.brand svg{flex:none;image-rendering:pixelated}
+h1{font-size:1.05rem;line-height:1.35;margin:0;letter-spacing:.02em;text-transform:uppercase;text-shadow:3px 3px 0 var(--tsh),0 0 14px var(--glow)}
+h2{font-size:.72rem;line-height:1.6;margin:0 0 12px;text-transform:uppercase;letter-spacing:.03em}
+h2::before{content:"\25B6  ";color:var(--acc)}
+h3{font-size:.95rem;margin:0}
+.sub{color:var(--mute);font-size:.88rem}
+.ticker{overflow:hidden;border-bottom:3px solid var(--line);background:var(--sh);margin:0 -14px;padding:7px 0;white-space:nowrap}
+.ticker div{display:inline-block;animation:tick 40s linear infinite;font:700 .78rem "IBM Plex Mono",monospace;color:var(--good)}
+.ticker b{color:var(--warn)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.tabs{display:flex;gap:10px;margin:16px 0}
+.tabs[hidden]{display:none}
+.tab{flex:1;padding:12px 6px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-size:.6rem;cursor:pointer;box-shadow:4px 4px 0 var(--sh);transition:transform .08s}
+.tab:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sh)}
+.tab[aria-selected=true]{background:var(--acc);color:var(--onacc);border-color:var(--ink)}
+.card{background:var(--card);border:3px solid var(--line);padding:16px;margin:16px 0;box-shadow:5px 5px 0 var(--sh);position:relative}
+.card::after{content:"";position:absolute;left:-3px;top:-3px;width:10px;height:10px;background:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);border:2px solid var(--line);padding:4px 8px;font-size:.5rem;line-height:1.4;text-transform:uppercase;vertical-align:middle;margin-left:4px}
+.row .chip{margin-left:0}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.price{font:700 2.3rem "IBM Plex Mono",monospace;color:var(--good);text-shadow:0 0 16px color-mix(in srgb,var(--good) 45%,transparent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.m{border:2px solid var(--line);padding:10px;background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+.m .k{font-size:.5rem;line-height:1.6;color:var(--mute);text-transform:uppercase}
+.m .v{font:700 1.4rem "IBM Plex Mono",monospace;margin-top:4px}
+.m .v.good{text-shadow:0 0 10px color-mix(in srgb,var(--good) 40%,transparent)}
+.m p{margin:6px 0 0;font-size:.86rem;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+ul{margin:6px 0 0;padding-left:18px}li{margin:4px 0}li::marker{color:var(--acc)}
+details{border-top:2px dashed var(--line);padding:9px 0}summary{cursor:pointer;font-weight:700}
+button.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 12px;border:3px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;box-shadow:3px 3px 0 var(--sh);transition:transform .08s}
+button.opt:hover:not(:disabled){border-color:var(--acc);transform:translate(-1px,-1px)}
+button.opt:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
+button.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--card))}
+button.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+button.opt:disabled{cursor:default}
+button.go{padding:12px 14px;border:3px solid var(--ink);background:var(--good);color:#04101a;font-size:.6rem;cursor:pointer;box-shadow:4px 4px 0 var(--sh)}
+button.go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sh)}
+.exp{font-size:.88rem;color:var(--mute);margin:6px 0 0}
+input[type=number],input[type=text],textarea{width:100%;padding:9px;border:3px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);font:500 1rem "IBM Plex Mono",monospace}
+#sq{width:auto;flex:1;min-width:170px}
+#sstat a{color:var(--acc)}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+label{font-size:.82rem;color:var(--mute);display:block;margin-top:8px}
+.read{display:flex;gap:10px;margin:10px 0}
+.read button{flex:1;padding:11px 6px;border:3px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);font:700 .9rem Inter,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
+.read button[data-d="up"],.read button[data-r="Bullish"]{border-color:var(--good)}
+.read button[data-d="down"],.read button[data-r="Bearish"]{border-color:var(--bad)}
+.rng{padding:6px 12px;border:3px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);font:700 .8rem Inter,sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--sh)}
+.rng[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--ink)}
+.read button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--ink)}
+.note{font-size:.8rem;color:var(--mute)}
+svg text{fill:var(--ink);font:11px "IBM Plex Mono",monospace}
+#gym svg,#view svg{background:var(--bg);border:2px solid var(--line);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.hud{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:16px;background:var(--card)}
+.hud strong.lv{font-size:.62rem;color:var(--warn);text-transform:uppercase}
+.hud div div:first-child{font-size:.85rem}
+.bar{height:16px;border:3px solid var(--line);background:var(--bg);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--good) 0 8px,transparent 8px 10px);box-shadow:0 0 12px color-mix(in srgb,var(--good) 50%,transparent)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--warn);color:#1a1200;border:3px solid var(--ink);padding:10px 14px;font-size:.6rem;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:92vw;text-align:center;box-shadow:4px 4px 0 var(--sh)}
+.toast.on{opacity:1}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{border:3px solid var(--warn);padding:9px;font-size:.8rem;background:color-mix(in srgb,var(--warn) 10%,var(--card));box-shadow:3px 3px 0 var(--sh)}
+.bd b{display:block;font:.55rem/1.6 "Press Start 2P",monospace;color:var(--warn);text-transform:uppercase;margin-bottom:4px}
+.bd.off{border-color:var(--line);background:var(--card);opacity:.5;filter:grayscale(1)}
+.bd.off b{color:var(--mute)}
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:12px}
+.flash{border:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card));box-shadow:4px 4px 0 var(--sh);padding:12px;min-height:190px;cursor:pointer;display:flex;flex-direction:column}
+.flash .cat{font:.5rem/1.6 "Press Start 2P",monospace;color:var(--warn);text-transform:uppercase}
+.flash .term{font:700 1.25rem/1.3 "IBM Plex Mono",monospace;margin:auto 0;text-align:center}
+.flash .hint{font-size:.75rem;color:var(--mute);text-align:center}
+.flash .back{display:flex;flex-direction:column;flex:1;gap:8px;font-size:.88rem}
+.flash .back[hidden],.flash .front[hidden]{display:none}
+.flash .front{display:flex;flex-direction:column;flex:1}
+.flash .ex{color:var(--mute);border-left:3px solid var(--acc);padding-left:8px;font-size:.82rem}
+.flash .acts{display:flex;gap:8px;margin-top:auto}
+.flash .acts button{flex:1;padding:9px 4px;border:3px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);font:700 .78rem Inter,sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--sh)}
+.flash .acts button.know{background:var(--good);color:#04101a;border-color:var(--ink)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:4px}
+.mtabs{display:flex;gap:8px;margin:16px 0}
+.mt{flex:1;padding:12px 4px;border:3px solid var(--line);background:var(--card);color:var(--ink);font:.58rem/1.5 "Press Start 2P","Courier New",monospace;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 var(--sh)}
+.mt:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sh)}
+.mt[aria-selected=true]{background:var(--acc);color:var(--onacc);border-color:var(--ink)}
+.pips{display:flex;gap:6px;margin:10px 0}
+.pip{flex:1;height:14px;border:2px solid var(--line);background:var(--bg)}
+.pip.g{background:var(--good);border-color:var(--good)}.pip.y{background:var(--warn);border-color:var(--warn)}.pip.r{background:var(--bad);border-color:var(--bad)}
+.pip.cur{border-color:var(--acc);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:color-mix(in srgb,var(--acc) 35%,var(--bg))}}
+.qq{font-size:1.1rem;font-weight:700;margin:6px 0 10px;line-height:1.4}
+.qtag{font:.5rem/1.6 "Press Start 2P",monospace;color:var(--warn);text-transform:uppercase}
+.big{font:700 2.8rem "IBM Plex Mono",monospace;color:var(--warn);text-shadow:0 0 16px color-mix(in srgb,var(--warn) 45%,transparent);line-height:1.1}
+.rankt{font:.65rem/1.6 "Press Start 2P",monospace;color:var(--good);text-transform:uppercase;margin:6px 0}
+.verdict{font:.62rem/1.6 "Press Start 2P",monospace;text-transform:uppercase;margin-bottom:8px}
+button.opt .n{display:inline-block;min-width:22px;margin-right:8px;color:var(--acc);font-weight:700}
+button.opt.pick{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.numrow{display:flex;gap:8px;align-items:stretch}.numrow .pre{display:flex;align-items:center;color:var(--mute);font:700 1.1rem "IBM Plex Mono",monospace}
+.numrow input{flex:1;min-width:0}
+pre.share{background:var(--bg);border:3px dashed var(--line);padding:10px;font:500 .95rem/1.5 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stats div{border:2px solid var(--line);padding:8px 4px;background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+.stats b{display:block;font:700 1.4rem "IBM Plex Mono",monospace;color:var(--acc)}
+.stats span{font-size:.7rem;color:var(--mute);text-transform:uppercase}
+.bars{display:flex;align-items:flex-end;gap:5px;height:120px;margin:10px 0 2px;border-bottom:3px solid var(--line)}
+.bars div{flex:1;min-width:6px;background:var(--acc);position:relative}
+.bars div.g{background:var(--good)}.bars div.y{background:var(--warn)}.bars div.r{background:var(--bad)}
+.bars div.today{outline:2px solid var(--ink)}
+.blab{display:flex;gap:5px;font-size:.58rem;color:var(--mute)}.blab span{flex:1;text-align:center;min-width:6px;overflow:hidden}
+.hof li{list-style:none;margin:6px 0;display:flex;gap:10px;align-items:center}.hof ul{padding:0}
+.hof .md{font:.7rem "Press Start 2P",monospace;color:var(--warn);min-width:28px}
+section[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+<div class="brand"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="2" height="5" fill="#3dff9a"/><rect x="2" y="2" width="0.0" height="0" fill="#000"/><rect x="1.8" y="2.5" width=".4" height="8" fill="#3dff9a"/><rect x="5" y="2" width="2" height="5" fill="#ff4f7b"/><rect x="5.8" y="0.5" width=".4" height="8.5" fill="#ff4f7b"/><rect x="9" y="3" width="2" height="6" fill="#3dff9a"/><rect x="9.8" y="1.5" width=".4" height="9.5" fill="#3dff9a"/></svg><div><h1>Stock of the Day</h1><div class="sub" id="dateline"></div></div></div>
+<div class="sub">Five new questions every weekday. Score points, build streaks, and learn one stock a day. For learning, not for telling you what to buy.</div>
+<div class="card hud" id="hud"></div>
+<div class="mtabs" role="tablist" id="mtabs"><button class="mt" role="tab" data-p="game">Daily game</button><button class="mt" role="tab" data-p="stock">Stock of the day</button><button class="mt" role="tab" data-p="train">Training</button></div>
+
+<section id="p-game">
+<div id="game"></div>
+<div id="score"></div>
+<div class="card"><h2>Levels and badges</h2><div id="badges" class="badges"></div></div>
+</section>
+
+<section id="p-stock" hidden>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="view"></div>
+<div class="card" id="past"></div>
+</section>
+
+<section id="p-train" hidden>
+<div class="card" id="gym"></div>
+<div class="card" id="lingo"></div>
+<div class="card">
+<h2>Technical lab: read a chart yourself</h2>
+<div class="note">Type your own numbers and see how the signals line up. Prefilled with example numbers.</div>
+<div id="slab" hidden><div class="row" style="margin:12px 0 4px"><input id="sq" type="text" placeholder="Search a stock, e.g. NVIDIA or NVDA" autocomplete="off"><button class="go" id="sbtn">Auto-fill</button></div>
+<div class="note">Auto-fill asks Claude to look up a point-in-time snapshot from the web (about 30 seconds). You can still edit any number.</div><div id="sstat" class="note" style="margin-top:6px"></div></div>
+<label for="lp">Current price</label><input id="lp" type="number" value="1066">
+<label for="l50">50-day average</label><input id="l50" type="number" value="1037">
+<label for="l200">200-day average</label><input id="l200" type="number" value="985">
+<label for="lr">RSI (14)</label><input id="lr" type="number" value="62">
+<div id="labout" class="exp" style="margin-top:10px"></div>
+</div>
+
+</section>
+
+<p class="note">Educational use only, not investment advice. Game answers and stock figures come from public news and data sites near the dates shown, and some are derived or rounded; verify current numbers on your brokerage or charting platform. Chart questions and the chart gym use simulated practice data, not real stocks. Scores, XP, streaks and predictions are saved only in this browser.</p>
+<p class="note"><strong>About.</strong> Stock of the Day is a free learning game, not a brokerage or advisory service, and nothing here is a recommendation to buy or sell any security. Facts and prices are gathered from public sources (company reports and investor pages, Fortune, stockanalysis.com and other news and data sites) near the dates shown, and each game answer links to its source. Errors are possible, so check an official source before relying on any number. Your scores and progress are saved only in your own browser.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*STOCKS_START*/
+const STOCKS=[
+{id:'MSFT',name:'Microsoft',tag:'Cloud, software and AI',asof:'Dec 15, 2026',px:422.28,pxDate:'Dec 15',target:'2026-12-18',
+hist:[["2026-10-06",529.3],["2026-10-07",529.76],["2026-10-08",522.61],["2026-10-09",535.07],["2026-10-12",541.15],["2026-10-13",543.45],["2026-10-14",533.69],["2026-10-15",539.44],["2026-10-16",529.05],["2026-10-19",533.52],["2026-10-20",531.87],["2026-10-21",532.95],["2026-10-22",521.08],["2026-10-23",524.51],["2026-10-26",532.6],["2026-10-27",531.33],["2026-10-28",531.01],["2026-10-29",530.14],["2026-10-30",521.91],["2026-11-02",507.12],["2026-11-03",520.99],["2026-11-04",555.8],["2026-11-05",535.93],["2026-11-06",530.61],["2026-11-09",545.18],["2026-11-10",533.16],["2026-11-11",521.13],["2026-11-12",523.0],["2026-11-13",523.88],["2026-11-16",517.99],["2026-11-17",506.24],["2026-11-18",508.29],["2026-11-19",498.3],["2026-11-20",484.52],["2026-11-23",492.5],["2026-11-24",496.13],["2026-11-25",489.93],["2026-11-27",492.85],["2026-11-30",487.2],["2026-12-01",475.46],["2026-12-02",476.54],["2026-12-03",467.11],["2026-12-04",450.0],["2026-12-07",458.57],["2026-12-08",476.88],["2026-12-09",457.89],["2026-12-10",441.6],["2026-12-11",439.91],["2026-12-14",428.19],["2026-12-15",422.28]],histnote:'Daily closes from stockanalysis.com, Oct 6 to Dec 15, 2026.',
+price:'$422.28',pricenote:'Close on Dec 15, 2026 (stockanalysis.com). Down about 24% from the $555.80 close on Nov 4.',
+chips:['Technology','Nasdaq: MSFT','Down ~24% from Nov 4 close'],
+biz:{what:'Microsoft earns money from three big engines: cloud (Azure and server products), productivity software (Microsoft 365, Teams, LinkedIn) and personal computing (Windows, Xbox, devices). Over 70% of revenue is recurring subscription-style (fiscal 2025). Azure revenue has passed $100 billion a year and Microsoft 365 Copilot has passed 30 million paid seats, per recent coverage.',
+who:['CEO: Satya Nadella (since February 2014)','Strategy: cloud-first, now AI-first, with a big stake in OpenAI','Fiscal year ends in June; Q1 FY27 was reported Nov 4, 2026']},
+metrics:[
+{k:'Azure growth',v:'~40%',d:'Azure grew about 40% in the April-quarter report (Q3 FY26), when total revenue was $82.9B, up 18.3%. Cloud is the growth story.',t:'good'},
+{k:'Recurring revenue',v:'70%+',d:'Most revenue repeats as subscriptions. That makes sales more predictable than a company that sells one-off products.',t:'good'},
+{k:'P/E (trailing)',v:'~21x',d:'Roughly derived: about 26x in mid-November, a multiple that had shrunk about 15% by Dec 9, and the price has fallen about 8% more since. A modest multiple next to its growth.',t:'good'},
+{k:'Price move since Nov 4',v:'-24%',d:'From $555.80 (the post-earnings jump) to $422.28. Most of the slide came in December: $476.88 on Dec 8 to $422.28 on Dec 15. Check the news for the cause before reading too much into it.',t:'bad'},
+{k:'Earnings reaction',v:'+6.7%',d:'Shares jumped 6.7% in one day on Nov 4 after fiscal Q1 results beat on Azure and cloud demand.',t:'good'},
+{k:'Spending risk',v:'Heavy capex',d:'AI data centers cost a fortune. Free cash flow growth has lagged revenue growth, which is the main worry investors cite.',t:'warn'}],
+verdict:['Business quality: very high','Growth: strong','Valuation: moderate'],
+levels:null,
+tech:['Price has fallen from a $555.80 high on Nov 4 to $422.28, a clear downtrend on the chart above.','The drop accelerated in the last week: $476.88 on Dec 8 to $422.28 on Dec 15. Fast, one-direction moves like this are worth checking against the news.','Use the Technical Lab below to compare price with the 50-day and 200-day averages and RSI once you look them up.'],
+bull:['Azure and AI demand are still accelerating','Subscription revenue makes results steady','Valuation has come down from where it was in the fall'],
+bear:['AI spending is eating into free cash flow','Competition in cloud and AI is intense','Stock has been weak despite good results'],
+quiz:[
+{q:'MSFT\'s P/E fell about 15% while the business kept growing. What does that mean?',o:['Earnings collapsed','The price fell faster than earnings grew, so the stock got cheaper relative to profit','Microsoft stopped paying dividends','Revenue shrank'],a:1,e:'P/E is price over earnings. If earnings rise while the price drops, the multiple compresses.'},
+{q:'Why do investors like recurring (subscription) revenue?',o:['It is always higher','It is more predictable and sticky','It avoids all taxes','It guarantees the stock price'],a:1,e:'Predictable revenue lets analysts forecast with more confidence, which supports higher valuations.'}]}
+];
+/*STOCKS_END*/
+/*PAST_START*/
+const PAST=[
+{id:'COST',name:'Costco Wholesale',date:'Dec 10, 2026',takeaway:'A great business at a rich valuation (about 53x earnings), with part of the EPS beat coming from one-time items.',px:1066,pxDate:'Dec 10',target:'2026-12-18',after:null}
+];
+/*PAST_END*/
+/*DAILY_START*/
+const DAILY={id:'2026-12-16',theme:'Who is really biggest? Revenue edition',q:[
+{t:'multi',q:'Pick the FIVE of these nine companies that rank in the top 10 of the 2026 Fortune Global 500 by revenue.',items:['Amazon','Walmart','UnitedHealth Group','Apple','Alphabet','Microsoft','Nvidia','Meta','Tesla'],pick:5,ans:[0,1,2,3,4],e:'The top 10 is Amazon, Walmart, State Grid, UnitedHealth, Saudi Aramco, Apple, McKesson, Alphabet, CVS Health and China National Petroleum. Microsoft is 18th, Nvidia 28th, Meta 30th and Tesla 116th. Amazon passed Walmart for No. 1 this year.',src:'https://fortune.com/ranking/global500/2026/explore/'},
+{t:'num',q:'What was Microsoft\'s total revenue for fiscal 2026 (the year ended June 30, 2026), in billions of dollars?',a:331.8,pre:'$',suf:'B',e:'Microsoft reported $331.8 billion, up 18%. Azure alone passed $100 billion for the first time.',src:'https://microsoft.com/investor/reports/ar26/index.html'},
+{t:'order',q:'Rank these five tech giants by revenue, highest first, using their ranks on the 2026 Fortune Global 500.',by:'Tap from highest revenue to lowest',items:['Apple','Alphabet','Microsoft','Nvidia','Meta'],vals:['#6','#8','#18','#28','#30'],e:'Apple and Alphabet each brought in over $400 billion. Nvidia jumped 38 spots this year on the AI chip boom.',src:'https://fortune.com/ranking/global500/2026/explore/'},
+{t:'chart',kind:'cross',e:''},
+{t:'mc',q:'Microsoft said its Microsoft 365 Copilot AI assistant reached how many paid seats by the end of fiscal 2026?',o:['About 5 million','About 10 million','Over 30 million','About 60 million','Over 100 million'],a:2,e:'Microsoft reported more than 30 million paid Copilot seats. Investors watch seat growth to judge whether heavy AI spending is paying off.',src:'https://microsoft.com/investor/reports/ar26/index.html'}
+]};
+/*DAILY_END*/
+/*LINGO_START*/
+const LINGO=[
+{t:'P/E ratio',cat:'Valuation',def:'Share price divided by earnings per share: what you pay for $1 of yearly profit. A high P/E usually means the market expects strong growth; a low one can mean cheap or troubled.',ex:'Costco at about 53x means paying roughly $53 for every $1 of annual earnings.'},
+{t:'EPS (earnings per share)',cat:'Earnings',def:'Net income divided by shares outstanding. Adjusted EPS strips out one-time items so you can see ongoing profit.',ex:'Costco reported $5.66 in its latest quarter, but about $4.93 excluding one-time benefits.'},
+{t:'Operating margin',cat:'Profitability',def:'Operating income divided by revenue: how much of each sales dollar is left after running the business, before interest and taxes.',ex:'Costco keeps only about 3.9 cents of operating profit per sales dollar, so it needs huge volume.'},
+{t:'Moving average',cat:'Technicals',def:'The average closing price over the last 50 or 200 trading days. It smooths out daily noise to show the trend. Price above both is generally an uptrend.',ex:'Costco trading above both its 50-day and 200-day averages is a classic uptrend structure.'},
+{t:'RSI (relative strength index)',cat:'Technicals',def:'A 0 to 100 momentum gauge. Above 70 is often called overbought, below 30 oversold, and 50 to 70 is a healthy uptrend zone. It gauges momentum; it does not predict.',ex:'An RSI of about 65 means strong but not stretched momentum.'},
+{t:'Support and resistance',cat:'Technicals',def:'Support is a price zone where buyers have repeatedly stepped in; resistance is where sellers have. Breaking through either is a signal many traders watch.',ex:'Costco kept bumping into resistance near $1,114 in late 2026.'},
+{t:'Market cap',cat:'Basics',def:'Share price times shares outstanding: the market\'s price tag for the entire company.',ex:'Microsoft at about $3.4 trillion is one of the largest companies in the world.'},
+{t:'Dividend yield',cat:'Income',def:'Annual dividends per share divided by the share price, shown as a percentage.',ex:'A $2 yearly dividend on a $100 stock is a 2% yield.'},
+{t:'Free cash flow',cat:'Fundamentals',def:'Cash left over after running the business and paying for equipment and buildings (capex). It funds dividends, buybacks and growth.',ex:'Heavy AI data-center spending can shrink a company\'s free cash flow even when revenue grows.'},
+{t:'Beta',cat:'Risk',def:'How much a stock tends to move compared with the overall market. 1 is the same as the market, above 1 means bigger swings, below 1 means calmer.',ex:'A stock with a beta of 1.5 has tended to fall about 15% when the market falls 10%.'},
+{t:'Bull and bear markets',cat:'Basics',def:'A bull market is a broad period of rising prices. A bear market is commonly defined as a drop of 20% or more from a recent high.',ex:'A 20% slide from the market\'s peak is the usual line between a correction and a bear market.'},
+{t:'Volume',cat:'Technicals',def:'The number of shares traded in a period. Big price moves on heavy volume are taken more seriously than moves on light volume.',ex:'A breakout above resistance on heavy volume is more convincing than one on thin trading.'},
+{t:'Golden cross and death cross',cat:'Technicals',def:'A golden cross is when the 50-day average crosses above the 200-day; a death cross is when it crosses below. Both lag the price and are signals, not guarantees.',ex:'A 50-day sitting below the 200-day (death-cross territory) signals weak longer-term momentum.'},
+{t:'Forward P/E',cat:'Valuation',def:'P/E calculated with analysts\' expected earnings for the next 12 months instead of past earnings. Useful for comparing growth companies.',ex:'Costco is around 45 to 48x forward earnings versus about 53x trailing.'},
+{t:'Gross margin',cat:'Profitability',def:'Revenue minus the direct cost of the goods sold, divided by revenue. It shows pricing power before overhead.',ex:'Costco\'s gross margin is only around 11% because it sells goods near cost and earns its profit on membership fees.'},
+{t:'Earnings surprise',cat:'Earnings',def:'The gap between a company\'s reported EPS and the analyst consensus. A stock can still fall on a beat if investors expected even more.',ex:'Costco beat estimates last December and still fell 2.7%.'},
+{t:'Short interest',cat:'Sentiment',def:'The share of a stock\'s shares that investors have sold short, betting on a decline. High short interest can fuel a sharp rally (a short squeeze) if the stock rises.',ex:'A stock with 20% short interest has many traders betting against it.'},
+{t:'ETF',cat:'Basics',def:'An exchange-traded fund: a basket of stocks or bonds that trades like a single stock, often tracking an index.',ex:'An S&P 500 ETF lets you own a slice of 500 companies in one purchase.'}
+];
+/*LINGO_END*/
+
+const $=s=>document.querySelector(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const T=()=>iso(new Date());
+function prevWD(){const x=new Date();do{x.setDate(x.getDate()-1)}while(x.getDay()===0||x.getDay()===6);return iso(x)}
+const fmtD=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+$('#dateline').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+let store={};try{store=JSON.parse(localStorage.getItem('sotd')||'{}')||{}}catch(e){}
+const G=store.game=Object.assign({xp:0,days:{},streak:0,last:'',answered:{},badges:{},preds:{},reads:{},lingo:{},perfect:{},correct:0,pc:0,pt:0,chartWins:0,chartDay:{},games:{},bulls:0},store.game||{});
+const save=()=>{try{localStorage.setItem('sotd',JSON.stringify(store))}catch(e){}};
+let q=[],busy=false;
+function toast(m){q.push(m);if(!busy)nextToast()}
+function nextToast(){const m=q.shift();if(!m){busy=false;return}busy=true;const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>{t.classList.remove('on');setTimeout(nextToast,250)},1700)}
+
+const LV=[[0,'Rookie'],[100,'Apprentice'],[300,'Chart Reader'],[700,'Analyst'],[1500,'Strategist'],[3000,'Market Pro']];
+const BADGES=[
+{id:'first',n:'First Blood',d:'Answer a quiz question correctly',t:()=>G.correct>=1},
+{id:'flaw',n:'Flawless',d:'Ace every question in one stock quiz',t:()=>Object.keys(G.perfect).length>=1},
+{id:'s3',n:'On a Roll',d:'3-day streak',t:()=>G.streak>=3},
+{id:'s7',n:'Habit Formed',d:'7-day streak',t:()=>G.streak>=7},
+{id:'oracle',n:'Oracle',d:'Call a move correctly',t:()=>G.pc>=1},
+{id:'hot',n:'Hot Hand',d:'3 correct predictions',t:()=>G.pc>=3},
+{id:'eye',n:'Eagle Eye',d:'Win 5 chart challenges',t:()=>G.chartWins>=5},
+{id:'whiz',n:'Chart Whiz',d:'Win 25 chart challenges',t:()=>G.chartWins>=25},
+{id:'star',n:'Rising Star',d:'Earn 500 XP',t:()=>G.xp>=500},
+{id:'vocab',n:'Vocab Builder',d:'Master 5 lingo terms',t:()=>Object.keys(G.lingo).length>=5},
+{id:'jour',n:'Journaler',d:'Log your read on 3 stocks',t:()=>Object.keys(G.reads).length>=3},
+{id:'gdeb',n:'Game On',d:'Finish your first daily game',t:()=>Object.values(G.games).some(g=>g.done)},
+{id:'g80',n:'Sharp Shooter',d:'Score 80%+ in a daily game',t:()=>Object.values(G.games).some(g=>g.done&&g.tot>=.8*g.mx)},
+{id:'g100',n:'Perfect Day',d:'Score 100% in a daily game',t:()=>Object.values(G.games).some(g=>g.done&&g.tot>=g.mx)},
+{id:'bull',n:'Bullseye',d:'Guess a number within 1%',t:()=>(G.bulls||0)>=1},
+{id:'g7',n:'Regular',d:'Finish 7 daily games',t:()=>Object.values(G.games).filter(g=>g.done).length>=7}];
+function touch(){const t=T();if(G.last===t)return;G.streak=(G.last&&G.last>=prevWD())?(G.streak||0)+1:1;G.last=t}
+function lvl(x){let i=0;LV.forEach((l,j)=>{if(x>=l[0])i=j});return i}
+function addXP(n,why){const before=lvl(G.xp);touch();G.xp+=n;const t=T();G.days[t]=(G.days[t]||0)+n;toast('+'+n+' XP '+why);const after=lvl(G.xp);if(after>before)toast('Level up: '+LV[after][1]+'!');BADGES.forEach(b=>{if(!G.badges[b.id]&&b.t()){G.badges[b.id]=1;toast('Badge unlocked: '+b.n)}});save();hud();badges()}
+function hud(){const x=G.xp,i=lvl(x),nx=LV[i+1],pct=nx?Math.round((x-LV[i][0])/(nx[0]-LV[i][0])*100):100,t=G.days[T()]||0,best=Math.max(0,...Object.values(G.days));
+tick(i);$('#hud').innerHTML=`<div style="flex:1;min-width:190px"><div><strong class="lv">${LV[i][1]}</strong> · ${x} XP${nx?' · '+(nx[0]-x)+' to '+nx[1]:''}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div><strong>${G.streak||0}</strong> day streak</div><div>Today <strong>${t}</strong> XP · Best day <strong>${best}</strong></div><div>Game <strong>${(G.games[gid]||{}).done?G.games[gid].tot+'/'+G.games[gid].mx:'not played'}</strong></div>`}
+function tick(i){const it=STOCKS.map(s=>`${s.id} $${s.px} <b>${s.pxDate}</b>`).concat(['LVL <b>'+LV[i][1].toUpperCase()+'</b>','XP <b>'+G.xp+'</b>','STREAK <b>'+(G.streak||0)+'</b>']),l=it.join('  \u25C6  ')+'  \u25C6  ';$('#tick').innerHTML=l+l}
+function badges(){$('#badges').innerHTML=BADGES.map(b=>`<div class="bd ${G.badges[b.id]?'':'off'}"><b>${b.n}</b>${b.d}</div>`).join('')}
+
+function ladder(L){const w=640,h=300,pad=24,mn=Math.min(...L.map(x=>x.v))-20,mx=Math.max(...L.map(x=>x.v))+20;
+const y=v=>pad+(mx-v)/(mx-mn)*(h-2*pad);const col={good:'var(--good)',bad:'var(--bad)',mute:'var(--mute)',acc:'var(--acc)'};
+let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Price level ladder"><line x1="60" x2="60" y1="${pad}" y2="${h-pad}" stroke="var(--line)"/>`;
+let last=-99;[...L].sort((a,b)=>b.v-a.v).forEach(x=>{let yy=y(x.v);const ty=Math.max(yy,last+15);last=ty;
+s+=`<line x1="52" x2="${x.p?560:300}" y1="${yy}" y2="${yy}" stroke="${col[x.c]}" stroke-width="${x.p?3:1.5}" ${x.p?'':'stroke-dasharray="4 3"'}/><text x="310" y="${ty+4}" ${x.p?'font-weight="700"':''}>${x.n}: $${x.v.toLocaleString()}</text><text x="4" y="${yy+4}" style="font-size:10px">$${x.v}</text>`});
+return s+'</svg>'}
+
+let HR={};
+function bench(s){if(s.levels&&s.levels.length)return{L:s.levels,note:'Benchmark lines are from news and technical-data sites near '+s.asof+'; some support and resistance figures are 20-day figures.'};
+const c=s.hist.map(x=>x[1]),L=[];const hi=Math.max(...c),lo=Math.min(...c);
+if(c.length>=50){const a=c.slice(-50).reduce((x,y)=>x+y,0)/50;L.push({n:'50-day average',v:Math.round(a*100)/100,c:'mute'})}
+L.push({n:'Window high',v:hi,c:'bad'},{n:'Window low',v:lo,c:'good'});
+return{L,note:'Lines are calculated by this page from the closes shown: the 50-day average uses the last 50 closes, and the high and low cover the whole window.'}}
+function tchart(s){const rng=HR[s.id]||'3M',all=s.hist,n=rng==='1M'?Math.min(22,all.length):all.length,d=all.slice(-n),B=bench(s);
+const w=640,h=300,pl=34,pr=176,pt=14,pb=26,cs=d.map(x=>x[1]);
+let mn=Math.min(...cs),mx=Math.max(...cs);const sp=(mx-mn)||1;mn-=sp*.12;mx+=sp*.12;
+const X=i=>pl+(w-pl-pr)*i/(d.length-1),Y=v=>pt+(mx-v)/(mx-mn)*(h-pt-pb);
+const col={good:'var(--good)',bad:'var(--bad)',mute:'var(--mute)',acc:'var(--acc)'};
+const up=cs[cs.length-1]>=cs[0],lc=up?'var(--good)':'var(--bad)';
+let o=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Closing price over time with benchmark lines" style="font-size:11px">`;
+for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,yy=Y(v);o+=`<line x1="${pl}" x2="${w-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width=".5" opacity=".6"/><text x="${pl-4}" y="${yy+3}" text-anchor="end" fill="var(--mute)" style="font-size:9px">$${v.toFixed(0)}</text>`}
+const BL=B.L.filter(x=>!x.p),inR=BL.filter(x=>x.v>=mn&&x.v<=mx),out=BL.filter(x=>x.v<mn||x.v>mx);
+const pts=d.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1));
+o+=`<polygon points="${X(0)},${h-pb} ${pts.join(' ')} ${X(d.length-1)},${h-pb}" fill="${lc}" opacity=".12"/>`;
+let last=-99;[...inR].sort((a,b)=>a.v-b.v).reverse().forEach(x=>{const yy=Y(x.v),ty=Math.max(yy+4,last+13);last=ty;
+o+=`<line x1="${pl}" x2="${w-pr}" y1="${yy}" y2="${yy}" stroke="${col[x.c]}" stroke-width="1.3" stroke-dasharray="5 4"/><text x="${w-pr+6}" y="${ty}" fill="${col[x.c]}" style="font-size:10px">${x.n} $${x.v.toLocaleString()}</text>`});
+o+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${lc}" stroke-width="2.4" stroke-linejoin="round"/>`;
+const lx=X(d.length-1),ly=Y(cs[cs.length-1]);
+o+=`<circle cx="${lx}" cy="${ly}" r="4" fill="${lc}"/><text x="${lx-6}" y="${ly-9}" text-anchor="end" font-weight="700" fill="var(--ink)">$${cs[cs.length-1].toLocaleString()}</text>`;
+const tk=[0,Math.floor((d.length-1)/2),d.length-1];tk.forEach((i,j)=>{const dt=new Date(d[i][0]+'T12:00:00');o+=`<text x="${X(i)}" y="${h-8}" text-anchor="${j===0?'start':j===2?'end':'middle'}" fill="var(--mute)" style="font-size:10px">${dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</text>`});
+o+='</svg>';
+const chg=(cs[cs.length-1]/cs[0]-1)*100;
+const outH=out.length?`<div class="note">Off the chart at this zoom: ${out.sort((a,b)=>b.v-a.v).map(x=>`${x.n} $${x.v.toLocaleString()} (${x.v>mx?'above':'below'})`).join('; ')}.</div>`:'';
+return `<div class="row" style="margin-bottom:6px"><button class="rng" data-r="1M" aria-pressed="${rng==='1M'}">1M</button><button class="rng" data-r="3M" aria-pressed="${rng!=='1M'}">${all.length>55?'3M':'All ('+all.length+' days)'}</button><span class="chip ${up?'good':'bad'}">${up?'+':''}${chg.toFixed(1)}% over ${d.length} trading days</span></div>${o}${outH}<div class="note">${s.histnote} ${B.note}</div>`}
+
+let cur=0;
+function tabs(){$('#tabs').hidden=STOCKS.length<2;$('#tabs').innerHTML=STOCKS.map((s,i)=>`<button class="tab" role="tab" aria-selected="${i===cur}" data-i="${i}">${s.id} · ${s.name.split(' ')[0]}</button>`).join('');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()})}
+function canPredict(s){const t=T();return t<s.target||(t===s.target&&new Date().getHours()<9)}
+function render(){tabs();const s=STOCKS[cur],sel=store[s.id]||'',pk=s.id+'|'+s.target,pr=G.preds[pk],rk=s.id+'|'+s.asof;
+const predHtml=pr?`<p><strong>You called: ${pr.dir==='up'?'Higher':'Lower'}.</strong> Locked in. ${pr.done?(pr.ok?'<span class="good">You got it right.</span>':'<span class="bad">Not this time.</span>'):'Come back after the '+fmtD(s.target)+' close; the result appears in Past picks once the daily refresh records it.'}</p>`:
+canPredict(s)?`<div class="read"><button data-d="up">Higher</button><button data-d="down">Lower</button></div>`:'<p class="note">The prediction window for this pick has closed.</p>';
+$('#view').innerHTML=`
+<div class="card"><div class="sub">${s.tag} · data as of ${s.asof}</div><h2 style="font-size:1.3rem">${s.name}</h2><div class="price">${s.price}</div><div class="note">${s.pricenote}</div>
+<div class="row" style="margin-top:8px">${s.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div></div>
+<div class="card"><h2>1. What the company does</h2><p>${s.biz.what}</p><h3>Who is running it</h3><ul>${s.biz.who.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="card"><h2>2. Fundamentals, in plain English</h2><div class="row" style="margin-bottom:10px">${s.verdict.map(v=>`<span class="chip">${v}</span>`).join('')}</div>
+<div class="grid">${s.metrics.map(m=>`<div class="m"><div class="k">${m.k}</div><div class="v ${m.t}">${m.v}</div><p>${m.d}</p></div>`).join('')}</div></div>
+<div class="card"><h2>3. Technicals: what is the chart saying?</h2>${s.hist?tchart(s):(s.levels?ladder(s.levels):'')}<ul>${s.tech.map(t=>`<li>${t}</li>`).join('')}</ul>${(!s.hist&&s.levels)?'<div class="note">Levels are from news and technical-data sites near the date above; some support and resistance figures are 20-day figures.</div>':''}</div>
+<div class="card"><h2>4. Bull case vs bear case</h2><div class="two"><div><h3 class="good">What bulls say</h3><ul>${s.bull.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3 class="bad">What bears say</h3><ul>${s.bear.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>
+<div class="card"><h2>5. Quick quiz <span class="chip">+10 XP each, +15 for a perfect set</span></h2>${s.quiz.map((qq,qi)=>`<div data-qi="${qi}" style="margin:10px 0"><strong>${qq.q}</strong>${qq.o.map((o,oi)=>`<button class="opt" data-oi="${oi}">${o}</button>`).join('')}<div class="exp" hidden></div></div>`).join('')}</div>
+<div class="card"><h2>6. Predict the move <span class="chip">+5 XP to play, +30 if right</span></h2><p>Will ${s.id} close <strong>above $${s.px}</strong> (the ${s.pxDate} price) on <strong>${fmtD(s.target)}</strong>?</p>${predHtml}<div class="note">Record so far: ${G.pc} right out of ${G.pt} scored. Results are checked by the daily refresh, so they appear a day or so after the target date.</div></div>
+<div class="card"><h2>7. Your read <span class="chip">+5 XP</span></h2><div class="note">How does the overall picture look to you? A learning log, saved on this device.</div>
+<div class="read">${['Bullish','Neutral','Bearish'].map(r=>`<button data-r="${r}" aria-pressed="${sel===r}">${r}</button>`).join('')}</div>
+<textarea id="why" rows="3" placeholder="Why? One or two sentences.">${store[s.id+'_n']||''}</textarea></div>`;
+document.querySelectorAll('[data-qi]').forEach(d=>{const qi=+d.dataset.qi,qq=s.quiz[qi],key=rk+'|'+qi,e=d.querySelector('.exp');
+const lock=()=>d.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===qq.a)x.classList.add('ok')});
+if(G.answered[key]){lock();e.hidden=false;e.textContent=(G.answered[key]==='c'?'You got this one. ':'Answered. ')+qq.e}
+d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.oi,ok=i===qq.a;lock();if(!ok)b.classList.add('no');e.hidden=false;e.textContent=(ok?'Correct. ':'Not quite. ')+qq.e;
+if(!G.answered[key]){G.answered[key]=ok?'c':'w';if(ok){G.correct++;addXP(10,'correct answer')}else save();
+if(s.quiz.every((_,j)=>G.answered[rk+'|'+j]==='c')&&!G.perfect[rk]){G.perfect[rk]=1;addXP(15,'perfect quiz')}}})});
+document.querySelectorAll('.rng').forEach(b=>b.onclick=()=>{HR[s.id]=b.dataset.r;render()});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(G.preds[pk])return;G.preds[pk]={dir:b.dataset.d,px:s.px,tgt:s.target};save();addXP(5,'for locking in a call');render()});
+document.querySelectorAll('.read button[data-r]').forEach(b=>b.onclick=()=>{store[s.id]=b.dataset.r;save();if(!G.reads[rk]){G.reads[rk]=1;addXP(5,'for logging your read')}render()});
+$('#why').oninput=e=>{store[s.id+'_n']=e.target.value;save()}}
+
+function pastCard(){const rows=PAST.map(p=>{const k=p.id+'|'+p.target,pr=G.preds[k];let res=p.after!=null?`closed $${p.after} vs $${p.px} (${((p.after/p.px-1)*100).toFixed(1)}%)`:`result pending (target ${fmtD(p.target)})`;
+const you=pr?` · you said ${pr.dir==='up'?'higher':'lower'}${pr.done?(pr.ok?' ✔':' ✘'):''}`:'';
+return `<li><strong>${p.name} (${p.id})</strong> · ${p.date}<br><span class="note">${p.takeaway} · ${res}${you}</span></li>`}).join('');
+$('#past').innerHTML=`<h2>Past picks and results</h2>${rows?'<ul>'+rows+'</ul>':'<div class="note">Nothing here yet. Yesterday\'s picks move here after each daily refresh, along with how they actually closed.</div>'}`}
+function resolveAll(){PAST.forEach(p=>{if(p.after==null)return;const pr=G.preds[p.id+'|'+p.target];if(!pr||pr.done)return;const ok=(p.after>p.px)===(pr.dir==='up');pr.done=1;pr.ok=ok;G.pt++;if(ok){G.pc++;addXP(30,'correct call on '+p.id)}else{save();toast('Call on '+p.id+' missed. Check Past picks to learn why.')}})}
+
+/* ---- Chart gym ---- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+function hashStr(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function sma(a,k){return a.map((_,i)=>i<k-1?null:a.slice(i-k+1,i+1).reduce((x,y)=>x+y,0)/k)}
+function gen(seed,type){const r=rng(seed);
+if(type==='trend'){for(let a=0;a<40;a++){const dir=['up','down','side'][Math.floor(r()*3)];let x=100;const p=[];
+for(let t=0;t<90;t++){if(dir==='side')x=100+(x-100)*.88+gauss(r)*1.3;else x*=1+(dir==='up'?.006:-.006)+.011*gauss(r);p.push(x)}
+const mn=Math.min(...p),mx=Math.max(...p),ch=p[89]/p[0]-1;
+const ok=dir==='up'?ch>.15:dir==='down'?ch<-.15:(mx-mn<20&&Math.abs(ch)<.05);
+if(ok||a===39)return{p,lines:[{d:sma(p,10),c:'var(--acc)',n:'10-day average'}],q:'What is the trend on this chart?',o:['Uptrend','Downtrend','Sideways (range-bound)'],a:dir==='up'?0:dir==='down'?1:2,
+e:dir==='up'?'Higher highs and higher lows, with price mostly riding above its rising average: an uptrend.':dir==='down'?'Lower highs and lower lows, with price mostly below a falling average: a downtrend.':'Price keeps bouncing inside a band with no lasting direction and the average is flat: a range-bound market.'}}}
+if(type==='cross'){for(let a=0;a<40;a++){const s1=r()<.5?.005:-.005,s2=r()<.5?.005:-.005;let x=100;const p=[];
+for(let t=0;t<100;t++){x*=1+(t<55?s1:s2)+.008*gauss(r);p.push(x)}
+const f=sma(p,10),sl=sma(p,30),d=(f[99]-sl[99])/sl[99];
+if(Math.abs(d)>.015||a===39)return{p,lines:[{d:f,c:'var(--acc)',n:'Fast average (10-day)'},{d:sl,c:'var(--warn)',n:'Slow average (30-day)'}],q:'Look at the right edge. What do the two averages say?',
+o:['Fast is above slow: short-term momentum is stronger than the longer trend (bullish)','Fast is below slow: short-term momentum is weaker than the longer trend (bearish)','They say nothing about momentum'],a:d>0?0:1,
+e:d>0?'When the faster average sits above the slower one, recent prices are higher than the longer-run average. A fresh cross up is called a golden cross.':'When the faster average sits below the slower one, recent prices are lower than the longer-run average. A fresh cross down is called a death cross.'}}}
+let x=100;const p=[];for(let t=0;t<80;t++){x=100+(x-100)*.85+gauss(r)*1.4;p.push(x)}
+const res=Math.max(...p),brk=r()<.5,tg=brk?res*(1.025+r()*.02):res*(.975+r()*.015),p0=p[79];
+for(let k=1;k<=12;k++)p.push(k===12?tg:p0+(tg-p0)*k/12+gauss(r)*.35);
+return{p,res,lines:[],q:'The dashed line is resistance, the highest price of the earlier range. What is happening at the right edge?',o:['Price closed above resistance: a breakout','Price is still below resistance: no breakout yet'],a:brk?0:1,
+e:brk?'The latest close is above the dashed line, so buyers overpowered sellers there. Traders usually want rising volume to confirm, because weak breakouts often fail.':'Price pushed toward resistance but the latest close is back under the line, so no breakout is confirmed. Failed attempts like this are often called fakeouts.'}}
+function chartSvg(r){const W=640,H=220,P=10,n=r.p.length;const all=[...r.p];r.lines.forEach(l=>l.d.forEach(v=>v!=null&&all.push(v)));if(r.res)all.push(r.res);
+const mn=Math.min(...all),mx=Math.max(...all),X=i=>P+i/(n-1)*(W-2*P),Y=v=>P+(mx-v)/(mx-mn)*(H-2*P);
+const path=(d,c,w)=>{let s='';d.forEach((v,i)=>{if(v!=null)s+=(s?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)});return `<path d="${s}" fill="none" stroke="${c}" stroke-width="${w}"/>`};
+let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Simulated practice price chart">`;
+if(r.res)s+=`<line x1="${P}" x2="${W-P}" y1="${Y(r.res)}" y2="${Y(r.res)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="${P+4}" y="${Y(r.res)-4}">Resistance</text>`;
+r.lines.forEach(l=>s+=path(l.d,l.c,1.8));s+=path(r.p,'var(--ink)',2);return s+'</svg>'}
+let gym=null;
+function newRound(){const t=T(),k=G.chartDay[t]||0,scored=k<5,types=['trend','cross','break'],seed=scored?hashStr(t+':'+k):Math.floor(Math.random()*4e9),type=scored?types[k%3]:types[Math.floor(Math.random()*3)];gym=Object.assign(gen(seed,type),{scored,k,done:false})}
+function gymCard(){if(!gym)newRound();const g=gym,t=T(),k=G.chartDay[t]||0;
+$('#gym').innerHTML=`<h2>Chart gym <span class="chip">${g.scored?'+15 XP per win':'practice, no XP'}</span></h2><div class="note">Simulated charts to train your eye. Scored rounds today: ${Math.min(k,5)}/5.</div>${chartSvg(g)}
+<div class="leg"><span><i style="background:var(--ink)"></i>Price</span>${g.lines.map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')}</div>
+<p><strong>${g.q}</strong></p>${g.o.map((o,i)=>`<button class="opt" data-gi="${i}">${o}</button>`).join('')}<div class="exp" id="gexp" hidden></div><div id="gnext" style="margin-top:8px" hidden><button class="go">Next chart</button></div>`;
+document.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{if(g.done)return;g.done=true;const i=+b.dataset.gi,ok=i===g.a;
+document.querySelectorAll('[data-gi]').forEach((x,j)=>{x.disabled=true;if(j===g.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+const e=$('#gexp');e.hidden=false;e.textContent=(ok?'Correct. ':'Not quite. ')+g.e;$('#gnext').hidden=false;
+if(g.scored){G.chartDay[t]=(G.chartDay[t]||0)+1;if(ok){G.chartWins++;addXP(15,'chart win')}else save()}});
+$('#gnext button').onclick=()=>{newRound();gymCard()}}
+
+
+function lingo(){const rest=LINGO.filter(x=>!G.lingo[x.t]),mastered=LINGO.filter(x=>G.lingo[x.t]);const cur=[0,1,2].map(i=>{const t=(G.slots||[])[i];return t&&!G.lingo[t]&&LINGO.some(x=>x.t===t)?t:null}),taken=new Set(cur.filter(Boolean));for(let i=0;i<3;i++)if(!cur[i]){const n=LINGO.find(x=>!G.lingo[x.t]&&!taken.has(x.t));if(n){cur[i]=n.t;taken.add(n.t)}}G.slots=cur;save();const act=cur.filter(Boolean).map(t=>LINGO.find(x=>x.t===t));
+$('#lingo').innerHTML=`<h2>Lingo flashcards <span class="chip">${mastered.length} mastered · ${rest.length} to go</span></h2><div class="note">Tap a card to flip it. Mark it "I know it" and a new term takes its place (+10 XP). Cards you don't mark stay here until you do.</div>`+
+(act.length?`<div class="fc">${act.map((x,i)=>`<div class="flash" data-i="${i}"><div class="front"><div class="cat">${x.cat}</div><div class="term">${x.t}</div><div class="hint">tap to flip</div></div><div class="back" hidden><div class="cat">${x.cat}</div><div><strong>${x.t}</strong>: ${x.def}</div><div class="ex">${x.ex}</div><div class="acts"><button class="again">Not yet</button><button class="know">I know it</button></div></div></div>`).join('')}</div>`:'<p>You have mastered every term in the deck. New terms arrive with the daily refresh.</p>')+
+(mastered.length?`<details><summary>Mastered terms (${mastered.length})</summary>${mastered.map(x=>`<div class="exp"><strong>${x.t}</strong>: ${x.def} <button class="opt" data-un="${x.t.replace(/"/g,'&quot;')}" style="display:inline-block;width:auto;padding:3px 8px;margin:4px 0">Review again</button></div>`).join('')}</details>`:'');
+document.querySelectorAll('#lingo .flash').forEach(d=>{const x=act[+d.dataset.i],f=d.querySelector('.front'),b=d.querySelector('.back');
+f.onclick=()=>{f.hidden=true;b.hidden=false};
+d.querySelector('.again').onclick=e=>{e.stopPropagation();b.hidden=true;f.hidden=false};
+d.querySelector('.know').onclick=e=>{e.stopPropagation();G.lingo[x.t]=1;addXP(10,'term mastered');lingo()}});
+document.querySelectorAll('#lingo [data-un]').forEach(b=>b.onclick=()=>{delete G.lingo[b.dataset.un];save();lingo()})}
+
+/* ---- Daily game ---- */
+const GT={multi:'Pick the group',mc:'Multiple choice',tf:'True / false',hl:'Higher / lower',num:'Number guess',order:'Rank it',chart:'Read the chart'};
+const SHARE_URL='https://jvdm2199.github.io/Stock-of-the-Day/';
+const gid=DAILY.id+':'+hashStr(JSON.stringify(DAILY.q)).toString(36);
+const gst=()=>G.games[gid]||(G.games[gid]={r:[]});
+const qMax=q=>q.pts||100;
+function qPrep(q,i){if(q.t==='chart'){const g=gen(hashStr(gid+':g'+i),q.kind||'trend');return Object.assign({},q,{_g:g,q:g.q,o:g.o,a:g.a,e:g.e,pts:q.pts||100})}return q}
+function shufIdx(n,seed){for(let t=0;t<30;t++){const r=rng(seed+t*7919),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.some((v,i)=>v!==i))return a}return [...Array(n).keys()].reverse()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN=(q,v)=>(q.pre||'')+Number(v).toLocaleString('en-US',{maximumFractionDigits:2})+(q.suf||'');
+const emo=(s,m)=>s/m>=.8?'\uD83D\uDFE9':s/m>=.4?'\uD83D\uDFE8':'\uD83D\uDFE5';
+const cls=(s,m)=>s/m>=.8?'g':s/m>=.4?'y':'r';
+function rankOf(p){return p>=.9?'Hedge Fund Hero':p>=.75?'Sharp Analyst':p>=.55?'Solid Trader':p>=.35?'Paper Trader':'Market Intern'}
+function scoreQ(q,x){const m=qMax(q);
+if(q.t==='num'){const e=Math.abs(x-q.a)/Math.abs(q.a);return e<=.01?m:Math.round(m*Math.max(0,1-e/.5))}
+if(q.t==='order'){const n=q.items.length;let c=0,tp=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){tp++;if(x[i]<x[j])c++}return Math.round(m*Math.max(0,2*c/tp-1))}
+if(q.t==='multi'){const c=x.filter(i=>q.ans.includes(i)).length;return Math.round(m*Math.pow(c/q.pick,2))}
+return x===q.a?m:0}
+let FB=null,OP=[];
+function pips(Q,st,k){return '<div class="pips">'+Q.map((q,i)=>{const r=st.r[i];return `<div class="pip ${r?cls(r.s,qMax(q)):(i===k?'cur':'')}"></div>`}).join('')+'</div>'}
+function gameView(){const st=gst(),Q=DAILY.q.map(qPrep),n=Q.length,k=st.r.length,mx=Q.reduce((a,q)=>a+qMax(q),0),tot=st.r.reduce((a,x)=>a+x.s,0);
+let h=`<div class="card"><h2>Daily game <span class="chip">${fmtD(DAILY.id)}</span></h2><div class="sub">${esc(DAILY.theme||'')}</div>${pips(Q,st,FB?k:k)}<div class="row"><span class="chip">${FB||k<n?'Question '+Math.min(FB?k:k+1,n)+' of '+n:'Final score'}</span><span class="chip">Score ${tot} / ${mx}</span></div></div>`;
+if(FB){const i=FB.i,q=Q[i],r=st.r[i];h+=fbCard(q,r,i<n-1?'Next question':'See my score')}
+else if(k<n)h+=qCard(Q[k],k);
+else h+=resultCard(Q,st,tot,mx);
+$('#game').innerHTML=h;bindGame(Q,st);hud()}
+function qCard(q,i){let b='';
+if(q.t==='num')b=`<div class="numrow">${q.pre?`<span class="pre">${esc(q.pre)}</span>`:''}<input id="gnum" type="text" inputmode="decimal" placeholder="Type your guess" autocomplete="off">${q.suf?`<span class="pre">${esc(q.suf)}</span>`:''}</div><div style="margin-top:10px"><button class="go" id="glock">Lock it in</button></div><div class="note" style="margin-top:6px">Within 1% is full points. The farther off, the fewer points, down to zero at 50% off.</div>`;
+else if(q.t==='order'){const idx=shufIdx(q.items.length,hashStr(gid+':o'+i));b=`<div class="note">${esc(q.by||'Tap in order, first to last')}. Tap items in the order you think is right.</div>`+idx.map(j=>`<button class="opt" data-oi="${j}"><span class="n"></span>${esc(q.items[j])}</button>`).join('')+`<div class="row" style="margin-top:6px"><button class="go" id="glock" disabled>Lock it in</button><button class="rng" id="greset">Reset</button></div>`}
+else if(q.t==='multi'){const idx=shufIdx(q.items.length,hashStr(gid+':m'+i));b=`<div class="note">Pick exactly ${q.pick}. Wrong picks cost you: random guessing scores low.</div>`+idx.map(j=>`<button class="opt" data-oi="${j}">${esc(q.items[j])}</button>`).join('')+`<div class="row" style="margin-top:6px"><button class="go" id="glock" disabled>Lock it in</button><button class="rng" id="greset">Reset</button></div>`}
+else{b=(q._g?chartSvg(q._g)+`<div class="leg"><span><i style="background:var(--ink)"></i>Price</span>${q._g.lines.map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')}</div>`:'')+q.o.map((o,j)=>`<button class="opt" data-oi="${j}">${esc(o)}</button>`).join('')}
+return `<div class="card"><div class="qtag">${GT[q.t]||'Question'} \u00B7 ${qMax(q)} pts</div><div class="qq">${esc(q.q)}</div>${b}</div>`}
+function fbCard(q,r,btn){const m=qMax(q),f=r.s/m;let ans='',you='',extra='';
+if(q.t==='num'){ans=fmtN(q,q.a);you=fmtN(q,r.x);const d=(r.x/q.a-1)*100;extra=Math.abs(d)<=1?'Bullseye!':`You were ${Math.abs(d).toFixed(1)}% ${d>0?'too high':'too low'}.`}
+else if(q.t==='order'){ans=q.items.map((x,i)=>`${i+1}. ${esc(x)}${q.vals?' ('+esc(q.vals[i])+')':''}`).join('<br>');you=r.x.map(j=>esc(q.items[j])).join(' \u2192 ')}
+else if(q.t==='multi'){ans=q.ans.map(i=>esc(q.items[i])).join(', ');you=r.x.map(i=>(q.ans.includes(i)?'\u2705 ':'\u274C ')+esc(q.items[i])).join(', ')}
+else{ans=esc(q.o[q.a]);you=esc(q.o[r.x])}
+const src=typeof q.src==='string'&&q.src.startsWith('https://')?` <a href="${esc(q.src)}" target="_blank" rel="noopener" style="color:var(--acc)">Source</a>`:'';
+return `<div class="card"><div class="verdict ${f>=.8?'good':f>=.4?'warn':'bad'}">${f>=.99?'Perfect!':f>=.8?'Great!':f>=.4?'Close!':'Not this time.'} +${r.s} pts</div><div class="qq">${esc(q.q)}</div><p><strong>Your answer:</strong> ${you}</p><p><strong>Answer:</strong> ${ans}</p>${extra?`<p>${extra}</p>`:''}<div class="exp">${esc(q.e)}${src}</div><div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div></div>`}
+function shareText(Q,st,tot,mx){return `Stock of the Day game \u00B7 ${fmtD(DAILY.id)}\n${tot}/${mx} \u00B7 ${rankOf(tot/mx)}\n${Q.map((q,i)=>emo(st.r[i].s,qMax(q))).join('')}\n${SHARE_URL}`}
+function resultCard(Q,st,tot,mx){const t=shareText(Q,st,tot,mx),hist=gameList(),best=Math.max(...hist.map(g=>g.tot)),isBest=tot>=best&&hist.length>1;
+return `<div class="card"><h2>Final score</h2><div class="big">${tot}<span style="font-size:1.2rem;color:var(--mute)"> / ${mx}</span></div><div class="rankt">${rankOf(tot/mx)}</div>${isBest?'<p class="good"><strong>New personal best!</strong></p>':''}<pre class="share" id="sharetxt">${esc(t)}</pre><div class="row"><button class="go" id="gcopy">Copy result</button></div><div class="note" style="margin-top:8px">Paste it to a friend and see who scores higher. New questions arrive every weekday morning.</div></div>`}
+function bindGame(Q,st){const k=st.r.length;
+if(FB){$('#gnext2').onclick=()=>{FB=null;gameView();scoreCard()};return}
+if(k>=Q.length){const c=$('#gcopy');if(c)c.onclick=()=>{const t=$('#sharetxt').textContent;const ok=()=>toast('Result copied');try{navigator.clipboard.writeText(t).then(ok,()=>{const r=document.createRange();r.selectNodeContents($('#sharetxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Press copy to finish')})}catch(e){const r=document.createRange();r.selectNodeContents($('#sharetxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Press copy to finish')}};return}
+const q=Q[k];
+if(q.t==='num'){const go=()=>{const v=parseFloat(String($('#gnum').value).replace(/[^0-9.\-]/g,''));if(!isFinite(v)){toast('Type a number first');return}answer(Q,st,k,v)};$('#glock').onclick=go;$('#gnum').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+else if(q.t==='multi'){OP=[];const bs=[...document.querySelectorAll('#game .opt')],paint=()=>{bs.forEach(b=>b.classList.toggle('pick',OP.includes(+b.dataset.oi)));$('#glock').disabled=OP.length!==q.pick};bs.forEach(b=>b.onclick=()=>{const j=+b.dataset.oi,p=OP.indexOf(j);if(p>=0)OP.splice(p,1);else if(OP.length<q.pick)OP.push(j);paint()});$('#greset').onclick=()=>{OP=[];paint()};$('#glock').onclick=()=>answer(Q,st,k,[...OP])}
+else if(q.t==='order'){OP=[];const bs=[...document.querySelectorAll('#game .opt')],paint=()=>{bs.forEach(b=>{const j=+b.dataset.oi,p=OP.indexOf(j);b.classList.toggle('pick',p>=0);b.querySelector('.n').textContent=p>=0?(p+1)+'.':''});$('#glock').disabled=OP.length<q.items.length};
+bs.forEach(b=>b.onclick=()=>{const j=+b.dataset.oi;if(OP.includes(j))return;OP.push(j);paint()});$('#greset').onclick=()=>{OP=[];paint()};$('#glock').onclick=()=>answer(Q,st,k,[...OP])}
+else document.querySelectorAll('#game .opt').forEach(b=>b.onclick=()=>answer(Q,st,k,+b.dataset.oi))}
+function answer(Q,st,k,x){const q=Q[k];if(st.r[k])return;const s=scoreQ(q,x);st.r.push({s,x,t:q.t,m:qMax(q)});
+if(q.t==='num'&&Math.abs(x-q.a)/Math.abs(q.a)<=.01)G.bulls=(G.bulls||0)+1;
+FB={i:k};
+const n=Q.length,mx=Q.reduce((a,z)=>a+qMax(z),0);
+if(st.r.length===n){const tot=st.r.reduce((a,z)=>a+z.s,0);st.done=1;st.tot=tot;st.mx=mx;save();
+addXP(Math.round(s/qMax(q)*20),'for that answer');addXP(25,'for finishing the daily game');if(tot>=.9*mx)addXP(50,'for a 90%+ day')}
+else{save();addXP(Math.round(s/qMax(q)*20),'for that answer')}
+gameView();scoreCard()}
+function gameList(){return Object.entries(G.games).filter(([,g])=>g.done).map(([id,g])=>({key:id,id:id.slice(0,10),tot:g.tot,mx:g.mx,r:g.r})).sort((a,b)=>a.key<b.key?-1:1)}
+function pwOf(s){const d=new Date(s+'T12:00:00');do{d.setDate(d.getDate()-1)}while(d.getDay()===0||d.getDay()===6);return iso(d)}
+function gStreaks(L){let best=0,run=0,prev=null;L.forEach(g=>{if(g.id===prev)return;run=(prev&&pwOf(g.id)===prev)?run+1:1;best=Math.max(best,run);prev=g.id});const alive=L.length&&L[L.length-1].id>=prevWD();return{cur:alive?run:0,best}}
+function scoreCard(){const L=gameList(),el=$('#score');
+if(!L.length){el.innerHTML='<div class="card"><h2>Your scorecard</h2><div class="note">Finish your first daily game and your scores, streaks and best days will show up here, like Wordle but with points.</div></div>';return}
+const pad=n=>Array(Math.max(0,14-n)).fill(null);const avg=Math.round(L.reduce((a,g)=>a+g.tot,0)/L.length),best=L.slice().sort((a,b)=>b.tot-a.tot),S=gStreaks(L),last=L.slice(-14);
+const byT={};L.forEach(g=>g.r.forEach(r=>{const t=r.t||'mc';(byT[t]=byT[t]||[0,0]);byT[t][0]+=r.s;byT[t][1]+=(r.m||100)}));
+const fm=Object.entries(byT).map(([t,[a,b]])=>({t,p:Math.round(a/b*100)})).sort((a,b)=>b.p-a.p);
+const medals=['\uD83E\uDD47','\uD83E\uDD48','\uD83E\uDD49','4.','5.'];
+el.innerHTML=`<div class="card"><h2>Your scorecard</h2><div class="stats"><div><b>${L.length}</b><span>Played</span></div><div><b>${avg}</b><span>Avg score</span></div><div><b>${best[0].tot}</b><span>Best day</span></div><div><b>${S.cur}</b><span>Game streak (max ${S.best})</span></div></div>
+<h3 style="margin-top:14px">${last.length>1?'Last '+last.length+' games':'Your first game'}</h3><div class="bars">${[...pad(last.length),...last].map(g=>g?`<div class="${cls(g.tot,g.mx)}${g.key===gid?' today':''}" style="height:${Math.max(4,Math.round(g.tot/g.mx*100))}%" title="${fmtD(g.id)}: ${g.tot}/${g.mx}"></div>`:'<div style="background:none"></div>').join('')}</div><div class="blab">${[...pad(last.length),...last].map(g=>`<span>${g?g.id.slice(5).replace('-','/'):''}</span>`).join('')}</div>
+${(fm.length>1&&L.length>=3)?`<p class="note" style="margin-top:10px">Strongest format: <strong>${GT[fm[0].t]||fm[0].t}</strong> (${fm[0].p}%). Weakest: <strong>${GT[fm[fm.length-1].t]||fm[fm.length-1].t}</strong> (${fm[fm.length-1].p}%).</p>`:''}</div>
+<div class="card hof"><h2>Your leaderboard: best days</h2><ul>${best.slice(0,5).map((g,i)=>`<li><span class="md">${medals[i]}</span><strong>${g.tot}/${g.mx}</strong> <span class="note">${fmtD(g.id)} \u00B7 ${g.r.map(r=>emo(r.s,r.m||100)).join('')}</span></li>`).join('')}</ul><div class="note">Beat your own record, then challenge friends by sharing your result.</div></div>`}
+function mainTabs(){const pick=p=>{['game','stock','train'].forEach(x=>{$('#p-'+x).hidden=x!==p});document.querySelectorAll('.mt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));try{history.replaceState(null,'','#'+p)}catch(e){}};
+document.querySelectorAll('.mt').forEach(b=>b.onclick=()=>pick(b.dataset.p));const h=(location.hash||'').slice(1);pick(['game','stock','train'].includes(h)?h:'game')}
+
+function lab(){const p=+$('#lp').value,a=+$('#l50').value,b=+$('#l200').value,r=+$('#lr').value;const o=[];
+if(p>a&&p>b)o.push('Price is above both averages: <strong class="good">uptrend structure</strong>.');else if(p<a&&p<b)o.push('Price is below both averages: <strong class="bad">downtrend structure</strong>.');else o.push('Price is between the two averages: <strong class="warn">mixed or transitioning</strong>.');
+o.push(a>b?'50-day is above the 200-day (golden-cross territory): longer-term momentum is positive.':'50-day is below the 200-day (death-cross territory): longer-term momentum is weak.');
+o.push(r>=70?'RSI above 70: <strong class="warn">overbought</strong>, the move may be stretched.':r<=30?'RSI below 30: <strong class="warn">oversold</strong>, selling may be stretched.':r>=50?'RSI between 50 and 70: healthy momentum.':'RSI between 30 and 50: soft momentum.');
+if(a>0&&b>0)o.push('Price is '+((p/a-1)*100).toFixed(1)+'% from the 50-day average and '+((p/b-1)*100).toFixed(1)+'% from the 200-day. The farther from the averages, the more stretched the move.');
+$('#labout').innerHTML='<ul>'+o.map(x=>`<li>${x}</li>`).join('')+'</ul>'}
+
+let SMP=null;
+(self.claude&&claude.use?claude.use('sample'):Promise.resolve(null)).then(s=>{SMP=s;if(s)$('#slab').hidden=false}).catch(()=>{});
+const num=v=>typeof v==='number'&&isFinite(v)&&v>0?v:null;
+async function fill(){const qv=$('#sq').value.trim(),st=$('#sstat'),btn=$('#sbtn');if(!qv||!SMP)return;
+st.textContent='Looking up '+qv+'... this can take 20 to 40 seconds.';btn.disabled=true;
+const prompt='Today is '+T()+'. Find the most recent available market data for the US-listed stock matching "'+qv+'": latest closing price, 50-day simple moving average, 200-day simple moving average, and 14-day RSI. Prefer charting or quote sites that show these indicators. Use only values you actually found; use null for anything you cannot find and never estimate or compute from memory. Return ONLY JSON: {"ticker":string|null,"name":string|null,"price":number|null,"sma50":number|null,"sma200":number|null,"rsi":number|null,"asOf":string|null,"sources":[https urls]}.';
+try{const r=await SMP.json(prompt,{webSearch:true,cache:false});
+if(!r||typeof r!=='object')throw new Error('bad');
+const map=[['lp',num(r.price)],['l50',num(r.sma50)],['l200',num(r.sma200)],['lr',num(r.rsi)]],miss=[];
+map.forEach(([id,v],i)=>{if(v==null)miss.push(['price','50-day','200-day','RSI'][i]);else{const e=$('#'+id);e.value=String(Math.round(v*100)/100);e.dispatchEvent(new Event('input',{bubbles:true}))}});
+const nm=(r.ticker||qv)+(r.name?' ('+r.name+')':'');
+st.textContent=(miss.length===4?'Could not find numbers for '+qv+'. Try the ticker symbol, or type them in.':'Loaded '+nm+(r.asOf?' as of '+r.asOf:'')+'.'+(miss.length?' Not found: '+miss.join(', ')+' (left unchanged).':''))+' Point-in-time snapshot from web sources, so verify on your brokerage or charting site. ';
+(Array.isArray(r.sources)?r.sources:[]).filter(u=>typeof u==='string'&&u.startsWith('https://')).slice(0,3).forEach(u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';try{a.textContent=new URL(u).hostname}catch(e){return}st.appendChild(a);st.appendChild(document.createTextNode(' '))});
+}catch(e){st.textContent=e&&e.code==='not_granted'?'Permission to look up data was declined. You can still type numbers in.':e&&e.code==='rate_limited'?'Too many lookups right now. Try again in a minute.':'Could not fetch numbers this time. Try the ticker symbol, or type them in.'}
+btn.disabled=false}
+$('#sbtn').onclick=fill;$('#sq').addEventListener('keydown',e=>{if(e.key==='Enter')fill()});
+['#lp','#l50','#l200','#lr'].forEach(i=>$(i).addEventListener('input',lab));
+lab();mainTabs();hud();badges();render();gymCard();pastCard();resolveAll();pastCard();render();lingo();gameView();scoreCard();
+</script>
+</body>
+</html>
