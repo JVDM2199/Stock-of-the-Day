@@ -199,6 +199,20 @@ button.opt:disabled{opacity:.45;cursor:not-allowed}
 .pill.mute{color:var(--mute)}
 .qslide{animation:qs .35s ease-out}
 @keyframes qs{from{opacity:0;transform:translateX(40px)}}
+/* rank it: drag and drop */
+.rkl{list-style:none;margin:10px 0;padding:0;counter-reset:rk;position:relative}
+.rk{counter-increment:rk;display:flex;align-items:center;gap:10px;margin:8px 0;padding:12px;min-height:52px;border:3px solid var(--line);background:var(--card);box-shadow:3px 3px 0 var(--sh);line-height:1.3;position:relative}
+.rk::before{content:counter(rk);flex:none;width:22px;text-align:center;color:var(--acc);font:700 1.1rem "IBM Plex Mono",monospace}
+.rk .nm{flex:1;min-width:0;font-weight:600}
+.rk.dg{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rk.dg:hover,.rk.dg:focus-visible{border-color:var(--acc);outline:none}
+.rk.dg.on{cursor:grabbing;z-index:5;border-color:var(--acc);background:var(--chip);box-shadow:0 0 18px var(--glow),7px 7px 0 var(--sh)}
+.rk .gp{flex:none;color:var(--mute);font-size:1.2rem;line-height:1}
+.rk .rt{flex:none;max-width:45%;text-align:right;font:700 .8rem/1.35 "IBM Plex Mono",monospace}
+.rk.ok,.rk.no{--c:var(--good);border-color:var(--c);background:color-mix(in srgb,var(--c) 30%,var(--card));box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);animation:lit .55s ease-out both;animation-delay:calc(var(--i)*.16s)}
+.rk.no{--c:var(--bad)}
+.rk.ok::before,.rk.no::before{color:var(--ink)}
+@keyframes lit{0%{background:var(--card);border-color:var(--line);box-shadow:none;transform:none}45%{background:var(--c);border-color:var(--ink);box-shadow:0 0 34px var(--c);transform:scale(1.04)}}
 </style>
 </head>
 <body>
@@ -495,9 +509,26 @@ if(FB){const i=FB.i,q=Q[i],r=st.r[i];h+=fbCard(q,r,i<n-1?'Next question':'See my
 else if(k<n)h+=qCard(Q[k],k);
 else h+=resultCard(Q,st,tot,mx);
 $('#game').innerHTML=h;bindGame(Q,st);hud()}
+/* starting order for Rank it: shuffled so that submitting it untouched scores 0 */
+function rankStart(q,seed){const n=q.items.length;for(let t=0;t<40;t++){const a=shufIdx(n,seed+t*104729);if(scoreQ(q,a)===0)return a}return [...Array(n).keys()].reverse()}
+function rankDrag(L){const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const slide=(e,d)=>{if(!calm&&e.animate)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:150,easing:'ease-out'})};
+/* only the neighbour is moved in the page, so the dragged box keeps the pointer */
+const hop=(el,dir)=>{const o=dir>0?el.nextElementSibling:el.previousElementSibling;if(!o)return 0;const a=el.offsetTop,b=o.offsetTop;L.insertBefore(o,dir>0?el:el.nextElementSibling);slide(o,b-o.offsetTop);return el.offsetTop-a};
+let D=null;
+L.querySelectorAll('.rk').forEach(el=>{
+el.onpointerdown=e=>{if(D||(e.pointerType==='mouse'&&e.button))return;D={el,id:e.pointerId,y:e.clientY+scrollY};el.setPointerCapture(e.pointerId);el.classList.add('on')};
+el.onpointermove=e=>{if(!D||D.el!==el||D.id!==e.pointerId)return;const Y=e.clientY+scrollY;
+for(let g=0;g<20;g++){const top=el.offsetTop+Y-D.y,bot=top+el.offsetHeight,n=el.nextElementSibling,p=el.previousElementSibling;
+if(n&&bot>n.offsetTop+n.offsetHeight/2+2)D.y+=hop(el,1);else if(p&&top<p.offsetTop+p.offsetHeight/2-2)D.y+=hop(el,-1);else break}
+const lo=-el.offsetTop-12,hi=L.offsetHeight-el.offsetTop-el.offsetHeight+12;el.style.transform=`translateY(${Math.max(lo,Math.min(hi,Y-D.y))}px)`};
+const end=e=>{if(!D||D.el!==el||D.id!==e.pointerId)return;const d=new DOMMatrix(getComputedStyle(el).transform).m42;D=null;el.classList.remove('on');el.style.transform='';slide(el,d)};
+el.onpointerup=end;el.onpointercancel=end;el.onlostpointercapture=end;
+el.onkeydown=e=>{const dir=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(!dir)return;e.preventDefault();if(D)return;const d=hop(el,dir);if(d){slide(el,-d);$('#rksay').textContent=el.querySelector('.nm').textContent+', position '+([...L.children].indexOf(el)+1)+' of '+L.children.length}}})}
+function rankRows(q,x){return `<ol class="rkl">`+x.map((j,i)=>{const ok=j===i;return `<li class="rk ${ok?'ok':'no'}" style="--i:${i}"><span class="nm">${esc(q.items[j])}</span><span class="rt">${q.vals?esc(q.vals[j])+'<br>':''}${ok?'\u2714 Right spot':'\u2718 Should be #'+(j+1)}</span></li>`}).join('')+'</ol>'}
 function qCard(q,i){let b='';
 if(q.t==='num')b=`<div class="numrow">${q.pre?`<span class="pre">${esc(q.pre)}</span>`:''}<input id="gnum" type="text" inputmode="decimal" placeholder="Type your guess" autocomplete="off">${q.suf?`<span class="pre">${esc(q.suf)}</span>`:''}</div><div style="margin-top:10px"><button class="go" id="glock">Lock it in</button></div><div class="note" style="margin-top:6px">Within 1% is full points. The farther off, the fewer points, down to zero at 50% off.</div>`;
-else if(q.t==='order'){const idx=shufIdx(q.items.length,hashStr(gid+':o'+i));b=`<div class="note">${esc(q.by||'Tap in order, first to last')}. Tap items in the order you think is right.</div>`+idx.map(j=>`<button class="opt" data-oi="${j}"><span class="n"></span>${esc(q.items[j])}</button>`).join('')+`<div class="row" style="margin-top:6px"><button class="go" id="glock" disabled>Lock it in</button><button class="rng" id="greset">Reset</button></div>`}
+else if(q.t==='order'){const idx=rankStart(q,hashStr(gid+':o'+i));b=`<div class="note" id="rkh">${esc((q.by||'Tap in order, first to last').replace(/^tap( them| items)?( in order)?,?\s*/i,'Drag into order, '))}.</div><ol class="rkl" id="rkl" aria-describedby="rkh">`+idx.map(j=>`<li class="rk dg" tabindex="0" data-oi="${j}" aria-label="${esc(q.items[j])}. Use the up and down arrow keys to move."><span class="nm">${esc(q.items[j])}</span><span class="gp" aria-hidden="true">\u2630</span></li>`).join('')+`</ol><div class="note" id="rksay" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div><button class="go" id="glock">Submit</button>`}
 else if(q.t==='invest'){b=`<div class="note">${esc(q.ctx||'')}</div><div class="grid" style="margin:10px 0">${q.kpis.map(m=>`<div class="m"><div class="k">${esc(m.k)}</div><div class="v">${esc(m.v)}</div><p>${esc(m.d||'')}</p></div>`).join('')}</div>`+['Buy and hold','Skip it','Short it (bet on a fall)'].map((o,j)=>`<button class="opt" data-oi="${j}">${o}</button>`).join('')+`<div class="note" style="margin-top:6px">A game of hindsight, not advice. Past results do not predict the future.</div>`}
 else if(q.t==='multi'){const idx=shufIdx(q.items.length,hashStr(gid+':m'+i));b=`<div class="note">Pick exactly ${q.pick}. Wrong picks cost you: random guessing scores low.</div>`+idx.map(j=>`<button class="opt" data-oi="${j}">${esc(q.items[j])}</button>`).join('')+`<div class="row" style="margin-top:6px"><button class="go" id="glock" disabled>Lock it in</button><button class="rng" id="greset">Reset</button></div>`}
 else{b=(q._g?chartSvg(q._g)+`<div class="leg"><span><i style="background:var(--ink)"></i>Price</span>${q._g.lines.map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')}</div>`:'')+q.o.map((o,j)=>`<button class="opt" data-oi="${j}">${esc(o)}</button>`).join('')}
@@ -508,11 +539,11 @@ const usd=v=>'$'+Math.abs(v).toLocaleString('en-US');
 return `<div class="card"><div class="verdict ${f>=.8?'good':f>=.4?'warn':'bad'}">${f>=.99?'Great call!':f>=.4?'Fair call.':'Tough one.'} +${r.s} pts</div><div class="qq">The mystery company was ${esc(q.name)}.</div>${r.stake!=null?`<div class="acct"><strong>Your account:</strong> ${r.x===1?`you sat it out and kept your $${r.stake.toLocaleString('en-US')} stake`:`staked $${r.stake.toLocaleString('en-US')} on ${names[r.x]}`} \u2192 <strong class="${r.pl>=0?'good':'bad'}">${r.pl>=0?'+':'-'}${usd(r.pl)}</strong>. Balance after: <strong>$${r.bal.toLocaleString('en-US')}</strong></div>`:''}<p><strong>You chose:</strong> ${names[r.x]} \u00B7 <strong>Best call:</strong> ${names[best]}</p><p>${esc(q.start.date)} close <strong>$${q.start.px}</strong> \u2192 ${esc(q.end.date)} close <strong>$${q.end.px}</strong>: <strong class="${ret>=0?'good':'bad'}">${ret>=0?'+':''}${ret.toFixed(1)}%</strong> (price only, dividends not included).</p><div class="note">For comparison, $1,000 on each choice:</div><div class="grid" style="margin:8px 0"><div class="m"><div class="k">Buy and hold</div><div class="v ${gain>=0?'good':'bad'}">$1,000 \u2192 ${'$'+end$.toLocaleString('en-US')}</div></div><div class="m"><div class="k">Skip it</div><div class="v">$1,000 \u2192 $1,000</div></div><div class="m"><div class="k">Short it</div><div class="v ${gain<=0?'good':'bad'}">${gain<=0?'+':'-'}${usd(gain)}</div><p>before borrowing costs and fees</p></div></div><div class="exp">${esc(q.e)}${links?' '+links:''}</div>${btn?`<div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div>`:''}</div>`}
 function fbCard(q,r,btn){if(q.t==='invest')return fbInvest(q,r,btn);const m=qMax(q),f=r.s/m;let ans='',you='',extra='';
 if(q.t==='num'){ans=fmtN(q,q.a);you=fmtN(q,r.x);const d=(r.x/q.a-1)*100;extra=Math.abs(d)<=1?'Bullseye!':`You were ${Math.abs(d).toFixed(1)}% ${d>0?'too high':'too low'}.`}
-else if(q.t==='order'){ans=q.items.map((x,i)=>`${i+1}. ${esc(x)}${q.vals?' ('+esc(q.vals[i])+')':''}`).join('<br>');you=r.x.map(j=>esc(q.items[j])).join(' \u2192 ')}
+else if(q.t==='order'){ans=q.items.map((x,i)=>`${i+1}. ${esc(x)}${q.vals?' ('+esc(q.vals[i])+')':''}`).join('<br>');you=''}
 else if(q.t==='multi'){ans=q.ans.map(i=>esc(q.items[i])).join(', ');you=r.x.map(i=>(q.ans.includes(i)?'\u2705 ':'\u274C ')+esc(q.items[i])).join(', ')}
 else{ans=esc(q.o[q.a]);you=esc(q.o[r.x])}
 const src=typeof q.src==='string'&&q.src.startsWith('https://')?` <a href="${esc(q.src)}" target="_blank" rel="noopener" style="color:var(--acc)">Source</a>`:'';
-return `<div class="card"><div class="verdict ${f>=.8?'good':f>=.4?'warn':'bad'}">${f>=.99?'Perfect!':f>=.8?'Great!':f>=.4?'Close!':'Not this time.'} +${r.s} pts</div><div class="qq">${esc(q.q)}</div><p><strong>Your answer:</strong> ${you}</p><p><strong>Answer:</strong> ${ans}</p>${extra?`<p>${extra}</p>`:''}<div class="exp">${esc(q.e)}${src}</div><div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div></div>`}
+return `<div class="card"><div class="verdict ${f>=.8?'good':f>=.4?'warn':'bad'}">${f>=.99?'Perfect!':f>=.8?'Great!':f>=.4?'Close!':'Not this time.'} +${r.s} pts</div><div class="qq">${esc(q.q)}</div>${q.t==='order'?`<p style="margin-bottom:0"><strong>Your order:</strong> ${r.x.filter((j,i)=>j===i).length} of ${r.x.length} in the right spot</p>${rankRows(q,r.x)}${r.s>0&&f<.99?'<p class="note">Points also count companies you ranked correctly against each other, even if the spot is off.</p>':''}`:`<p><strong>Your answer:</strong> ${you}</p>`}<p><strong>Answer:</strong> ${ans}</p>${extra?`<p>${extra}</p>`:''}<div class="exp">${esc(q.e)}${src}</div><div style="margin-top:12px"><button class="go" id="gnext2">${btn}</button></div></div>`}
 function shareText(Q,st,tot,mx){return `Stock of the Day trivia \u00B7 ${fmtD(DAILY.id)}\n${tot}/${mx} \u00B7 ${rankOf(tot/mx)}\n${Q.map((q,i)=>emo(st.r[i].s,qMax(q))).join('')}\n${SHARE_URL}`}
 function resultCard(Q,st,tot,mx){const t=shareText(Q,st,tot,mx),hist=gameList(),best=Math.max(...hist.map(g=>g.tot)),isBest=tot>=best&&hist.length>1;
 return `<div class="card"><h2>Final score</h2><div class="big">${tot}<span style="font-size:1.2rem;color:var(--mute)"> / ${mx}</span></div><div class="rankt">${rankOf(tot/mx)}</div>${isBest?'<p class="good"><strong>New personal best!</strong></p>':''}<pre class="share" id="sharetxt">${esc(t)}</pre><div class="row"><button class="go" id="gcopy">Copy result</button></div><div class="note" style="margin-top:8px">Paste it to a friend and see who scores higher. New questions arrive every weekday morning.</div></div>`}
@@ -522,8 +553,7 @@ if(k>=Q.length){const c=$('#gcopy');if(c)c.onclick=()=>{const t=$('#sharetxt').t
 const q=Q[k];
 if(q.t==='num'){const go=()=>{const v=parseFloat(String($('#gnum').value).replace(/[^0-9.\-]/g,''));if(!isFinite(v)){toast('Type a number first');return}answer(Q,st,k,v)};$('#glock').onclick=go;$('#gnum').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
 else if(q.t==='multi'){OP=[];const bs=[...document.querySelectorAll('#game .opt')],paint=()=>{bs.forEach(b=>b.classList.toggle('pick',OP.includes(+b.dataset.oi)));$('#glock').disabled=OP.length!==q.pick};bs.forEach(b=>b.onclick=()=>{const j=+b.dataset.oi,p=OP.indexOf(j);if(p>=0)OP.splice(p,1);else if(OP.length<q.pick)OP.push(j);paint()});$('#greset').onclick=()=>{OP=[];paint()};$('#glock').onclick=()=>answer(Q,st,k,[...OP])}
-else if(q.t==='order'){OP=[];const bs=[...document.querySelectorAll('#game .opt')],paint=()=>{bs.forEach(b=>{const j=+b.dataset.oi,p=OP.indexOf(j);b.classList.toggle('pick',p>=0);b.querySelector('.n').textContent=p>=0?(p+1)+'.':''});$('#glock').disabled=OP.length<q.items.length};
-bs.forEach(b=>b.onclick=()=>{const j=+b.dataset.oi;if(OP.includes(j))return;OP.push(j);paint()});$('#greset').onclick=()=>{OP=[];paint()};$('#glock').onclick=()=>answer(Q,st,k,[...OP])}
+else if(q.t==='order'){const L=$('#rkl');rankDrag(L);$('#glock').onclick=()=>answer(Q,st,k,[...L.children].map(e=>+e.dataset.oi))}
 else document.querySelectorAll('#game .opt').forEach(b=>b.onclick=()=>answer(Q,st,k,+b.dataset.oi))}
 function answer(Q,st,k,x){const q=Q[k];if(st.r[k])return;const s=scoreQ(q,x);st.r.push({s,x,t:q.t,m:qMax(q)});
 if(q.t==='num'&&Math.abs(x-q.a)/Math.abs(q.a)<=.01)G.bulls=(G.bulls||0)+1;
